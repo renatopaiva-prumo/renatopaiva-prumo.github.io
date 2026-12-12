@@ -84,6 +84,25 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 #busca input{height:52px;border-radius:14px;border:1px solid var(--borda);padding:0 16px;font:16px Inter;width:100%;background:#fff;color:var(--tinta)}
 .linha{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px 14px;margin-top:8px}
 .linha b{font-family:'Space Grotesk',sans-serif;font-size:15px}.linha span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+/* lista */
+#lista>*,#senha>*{flex-shrink:0}
+.abas{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.abas::-webkit-scrollbar{display:none}
+.aba{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--borda);background:#fff;font:600 13px Inter,sans-serif}
+.aba.on{background:var(--terra);border-color:var(--terra);color:#fff}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:12px 14px;margin-top:8px}
+.item .faixinha{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.item .tit{display:block;font:700 15px/1.25 'Space Grotesk',sans-serif;text-transform:uppercase}
+.item .cod{display:block;font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.2px}
+.item .st{display:block;font-size:12px;margin-top:4px;font-weight:600}
+.item .abrir{width:40px;height:40px;border-radius:12px;background:#F3E6DD;display:flex;align-items:center;justify-content:center;flex:none}
+/* visualizador */
+#viewer{padding:0;background:#3A302A;color:var(--areia);max-width:none}
+#viewer .topo{background:#241B16;padding:calc(env(safe-area-inset-top) + 14px) 14px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+#paginas{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+#paginas canvas{background:#fff;border-radius:3px;display:block}
+.zoom{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:10px;z-index:3}
+.zoom button{width:48px;height:48px;border-radius:50%;border:0;background:#241B16;color:var(--areia);font:700 22px Inter;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.pl,.pb,.tg,.tela{animation:none}}
 </style>
 </head>
@@ -115,8 +134,8 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1"/></svg>
       <div><div class="nome">Leitor de Carimbo</div><div class="sub">Toque para ler</div></div>
     </button>
-    <button class="bloco em-breve">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="selo">Em breve</span></div>
+    <button class="bloco" id="b-lista">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
       <div><div class="nome">Lista de Projetos</div><div class="sub">Abrir pranchas</div></div>
     </button>
     <button class="bloco em-breve">
@@ -180,6 +199,52 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 <!-- RESULTADO -->
 <section id="resultado" class="tela" aria-label="Resultado"></section>
 
+<!-- LISTA DE PROJETOS -->
+<section id="lista" class="tela" aria-label="Lista de Projetos">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="redondo" data-ir="inicio" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 style="margin:0;font-size:24px;line-height:1.1">Lista de Projetos</h1><div id="lista-atual" style="font-size:12px;color:var(--sub);margin-top:2px"></div></div>
+  </div>
+  <label style="margin-top:16px;height:48px;border-radius:14px;border:1px solid var(--borda);background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5B50" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="lq" type="search" placeholder="Buscar pelo nome ou código" aria-label="Buscar prancha" style="border:0;outline:0;font:16px Inter,sans-serif;flex:1;background:transparent;color:var(--tinta)">
+  </label>
+  <div class="abas" id="abas" role="tablist"></div>
+  <div id="lista-resumo" style="margin-top:10px;font-size:12px;color:var(--sub)"></div>
+  <div id="lista-itens" style="padding-bottom:20px"></div>
+</section>
+
+<!-- SENHA DA EQUIPE -->
+<section id="senha" class="tela" aria-label="Senha da equipe">
+  <button class="redondo" id="senha-voltar" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div style="margin-top:48px;width:72px;height:72px;border-radius:22px;background:var(--terra);display:flex;align-items:center;justify-content:center">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  </div>
+  <h1 style="margin:24px 0 0;font-size:28px;line-height:1.15">Senha da equipe</h1>
+  <p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:#4A3E36">Os projetos ficam protegidos. Digite a senha que a coordenação passou. Ela é pedida só uma vez neste celular.</p>
+  <label for="senha-in" class="rot" style="margin-top:28px">SENHA</label>
+  <input id="senha-in" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px;height:54px;border-radius:14px;border:2px solid var(--terra);background:#fff;padding:0 16px;font:18px Inter,sans-serif;color:var(--tinta)">
+  <div id="senha-erro" style="margin-top:10px;font-size:14px;color:var(--verm);min-height:20px"></div>
+  <div style="margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px">
+    <button class="btn terra" id="senha-ok">Entrar</button>
+    <div class="rodape" style="font-size:12px">Não tem a senha? Fale com a coordenação de projetos.</div>
+  </div>
+</section>
+
+<!-- VISUALIZADOR -->
+<section id="viewer" class="tela" aria-label="Prancha aberta">
+  <div class="topo">
+    <button class="redondo" id="viewer-voltar" aria-label="Voltar" style="border:0;background:rgba(255,255,255,.1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EDE4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div style="min-width:0">
+      <div id="v-tit" class="gro" style="font-weight:700;font-size:15px;line-height:1.25;text-transform:uppercase"></div>
+      <div id="v-cod" style="font-size:11px;color:#E6DCCF;margin-top:2px"></div>
+      <div id="v-st" style="font-size:12px;margin-top:3px"></div>
+    </div>
+  </div>
+  <div id="paginas"></div>
+  <div class="zoom"><button id="z-mais" aria-label="Aumentar">+</button><button id="z-menos" aria-label="Diminuir">−</button></div>
+</section>
+
 <!-- BUSCA MANUAL -->
 <section id="busca" class="tela" aria-label="Digitar código">
   <div style="display:flex;align-items:center;gap:12px">
@@ -228,6 +293,10 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
   $('#b-leitor').addEventListener('click', () => ir(ler('prumo-tutorial') ? 'camera' : 'tutorial'));
   $('#entendi').addEventListener('click', () => { guardar('prumo-tutorial', '1'); ir('camera'); });
 
+  let PDFS = {}, COFRE = null;
+  fetch('pdfs.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { PDFS = d; }).catch(() => {});
+  fetch('cofre.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { COFRE = d; }).catch(() => {});
+  $('#b-lista').addEventListener('click', () => { abrirLista(); });
   fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     DATA = d; PREP = M.prepare(d.itens);
     $('#info-lista').textContent = `Atualizada ${d.atualizado} · ${d.itens.length} pranchas`;
@@ -417,7 +486,7 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
     const mudou = it.mu && mao != null && it.r != null && (mao < it.r || reemit) ? `<div class="card" style="font-size:14px;line-height:1.45"><div class="rot">${reemit ? 'O QUE MUDOU NA ÚLTIMA EMISSÃO' : 'O QUE MUDOU NA ' + P(it.r)}</div><div style="margin-top:6px">${esc(it.mu)}</div></div>` : '';
     $('#resultado').innerHTML = `
       <div class="faixa ${v.tone}">
-        <button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:${escuro ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.18)'}">${voltarSvg(escuro ? '#2A211C' : '#fff')}</button>
+        <button class="redondo" data-ir="${lido ? 'camera' : 'lista'}" aria-label="Voltar" style="border:0;background:${escuro ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.18)'}">${voltarSvg(escuro ? '#2A211C' : '#fff')}</button>
         <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
           <div class="selo-res">${ICONE[v.tone]}</div>
           <div><div style="font-size:13px;font-weight:600">${esc(v.kicker)}</div><h1 style="margin:2px 0 0;font-size:28px;line-height:1.1">${esc(v.title)}</h1></div>
@@ -425,8 +494,8 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       </div>
       <div class="corpo">
         <div class="card"><div class="rot">PRANCHA · ${esc(it.d.toUpperCase())}</div>
-          <div class="gro" style="font-weight:700;font-size:17px;margin-top:4px;word-break:break-all">${esc(it.s)}</div>
-          <div style="font-size:14px;margin-top:6px;line-height:1.4">${esc(it.t)}</div></div>
+          <div class="gro" style="font-weight:700;font-size:18px;margin-top:4px;line-height:1.25;text-transform:uppercase">${esc(it.t)}</div>
+          <div style="font-size:12px;margin-top:6px;color:var(--sub);letter-spacing:.2px">${esc(it.s)}</div></div>
         ${revs}
         ${v.note ? `<div class="${v.tone === 'green' ? 'card' : v.tone === 'red' ? 'alerta verm' : 'alerta'}" style="font-size:14px;line-height:1.45">${esc(v.note)}</div>` : ''}
         ${it.al ? `<div class="alerta"><b>Atenção:</b> ${esc(it.al)}</div>` : ''}
@@ -435,9 +504,11 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       </div>
       <div style="margin-top:auto;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:10px">
         ${lido ? `<div class="rodape" style="font-size:12px;color:var(--sub)">Lido: <strong>${esc(it.s)}${mao != null ? ' · ' + P(mao) : ''}</strong> — <a href="#" id="corrigir" style="color:var(--tinta)">não é isso? corrigir</a></div>` : ''}
-        <button class="btn escuro" data-ir="camera">Ler outro carimbo</button>
+        ${PDFS[it.c] ? `<button class="btn terra" id="abrir-res">Abrir revisão liberada (${P(PDFS[it.c].r)})</button>` : ''}
+        <button class="btn escuro" data-ir="${lido ? 'camera' : 'lista'}">${lido ? 'Ler outro carimbo' : 'Voltar para a lista'}</button>
         <div class="rodape">Lista atualizada ${esc(DATA.atualizado)} · Prumo · por Renato Paiva</div>
       </div>`;
+    const ab = $('#abrir-res'); if (ab) ab.addEventListener('click', () => abrirPdf(it, 'resultado'));
     document.querySelectorAll('#resultado [data-rev]').forEach((b) => b.addEventListener('click', () => mostrar(it, Number(b.dataset.rev), lido)));
     const corr = $('#corrigir'); if (corr) corr.addEventListener('click', (e) => { e.preventDefault(); $('#digitar').click(); });
     ir('resultado');
@@ -447,17 +518,155 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
     $('#resultado').innerHTML = `
       <div class="faixa ask"><button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:rgba(0,0,0,.12)">${voltarSvg('#2A211C')}</button>
         <h1 style="margin:22px 0 0;font-size:26px;line-height:1.15">${esc(titulo || 'Qual destas é a sua prancha?')}</h1></div>
-      <div class="corpo">${itens.map((it, i) => `<button class="linha" data-i="${i}"><b>${esc(it.s)}</b><span>${esc(it.t)}</span></button>`).join('')}</div>`;
+      <div class="corpo">${itens.map((it, i) => `<button class="linha" data-i="${i}"><b style="text-transform:uppercase">${esc(it.t)}</b><span>${esc(it.s)}</span></button>`).join('')}</div>`;
     document.querySelectorAll('#resultado [data-i]').forEach((b) => b.addEventListener('click', () => mostrar(itens[Number(b.dataset.i)], rev, true)));
     ir('resultado');
   }
+
+  // ---------- lista de projetos ----------
+  const ABAS = ['Arquitetura', 'Civil', 'Diesel', 'Elétrica', 'Fibra', 'Estrutura Metálica', 'Terceiros'];
+  let abaAtual = 'Arquitetura';
+  const disc = (it) => it.d.startsWith('Terceiros') ? 'Terceiros' : it.d.split(' · ')[0];
+  function corDe(it) {
+    if (it.st === 'CANCELADO' || it.st === 'REJEITADO' && !it.ul) return ['var(--verm)', '#B42318'];
+    if (PDFS[it.c]) return ['var(--verde)', '#1E7B45'];
+    if (/LIBERADO|VIGENTE/.test(it.sit)) return ['var(--verde)', '#1E7B45'];
+    return ['var(--lar)', '#A15C00'];
+  }
+  function textoStatus(it) {
+    const P = M.pad, pdf = PDFS[it.c];
+    if (it.st === 'CANCELADO') return 'Cancelado – não utilizar';
+    if (pdf && pdf.r !== it.r) return `${P(pdf.r)} liberada · ${P(it.r)} ${it.st === 'REJEITADO' ? 'rejeitada' : 'em análise'}`;
+    const s = { 'LIBERADO': 'Liberado', 'LIBERADO (APÓS VERBAL)': 'Liberado', 'LIBERADO C/ COMENTÁRIOS': 'Liberado c/ comentários', 'LIBERADO VERBAL': 'Liberado verbalmente', 'LIBERADO VERBAL – FORMA REJEITOU': 'Verbal – Forma rejeitou', 'REJEITADO': 'Rejeitado – sem versão liberada', 'AGUARDANDO (EM REVISÃO)': 'Em revisão – sem versão liberada', 'AGUARDANDO (SEM STATUS)': 'Sem liberação', 'VIGENTE (TERCEIROS)': 'Vigente' }[it.sit] || it.sit;
+    return (it.r != null ? P(it.r) + ' · ' : '') + s;
+  }
+  function abrirLista() {
+    $('#lista-atual').textContent = DATA.atualizado ? `Atualizada ${DATA.atualizado}` : '';
+    $('#abas').innerHTML = ABAS.map((a) => `<button class="aba${a === abaAtual ? ' on' : ''}" role="tab" data-aba="${a}">${a}</button>`).join('');
+    document.querySelectorAll('#abas [data-aba]').forEach((b) => b.addEventListener('click', () => { abaAtual = b.dataset.aba; $('#lq').value = ''; abrirLista(); }));
+    desenharLista();
+    ir('lista');
+  }
+  function desenharLista() {
+    const q = $('#lq').value.trim().toUpperCase(), qc = M.canon(q);
+    let itens = DATA.itens.filter((it) => !/MEMORIAL|MEMÓRIA DE C|ANÁLISE ESTRUTURAL/i.test(it.t));
+    itens = q ? itens.filter((it) => it.t.toUpperCase().includes(q) || (qc.length >= 3 && M.canon(it.s).includes(qc)))
+              : itens.filter((it) => disc(it) === abaAtual);
+    const lib = itens.filter((it) => PDFS[it.c]).length;
+    $('#lista-resumo').innerHTML = q ? `${itens.length} encontradas em todas as disciplinas` : `${itens.length} pranchas · <span style="color:var(--verde);font-weight:600">${lib} para abrir</span>`;
+    const icone = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>';
+    $('#lista-itens').innerHTML = itens.map((it, i) => {
+      const [cor, corT] = corDe(it);
+      return `<button class="item" data-li="${i}"><span class="faixinha" style="background:${cor}"></span>
+        <span style="flex:1;min-width:0"><span class="tit">${esc(it.t)}</span><span class="cod">${esc(it.s)}</span><span class="st" style="color:${corT}">${esc(textoStatus(it))}</span></span>
+        ${PDFS[it.c] ? `<span class="abrir">${icone}</span>` : ''}</button>`;
+    }).join('') || '<p style="color:var(--sub);font-size:14px">Nenhuma prancha encontrada.</p>';
+    document.querySelectorAll('#lista-itens [data-li]').forEach((b) => b.addEventListener('click', () => {
+      const it = itens[Number(b.dataset.li)];
+      if (PDFS[it.c]) abrirPdf(it, 'lista'); else mostrar(it, it.r, false);
+    }));
+  }
+  $('#lq').addEventListener('input', desenharLista);
+
+  // ---------- senha e criptografia (AES-256-GCM, chave PBKDF2) ----------
+  const b64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  let CHAVE = null;
+  async function chaveDe(senha) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(COFRE.salt), iterations: COFRE.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+  const abrirCaixa = (k, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+  async function chaveSalva() {
+    if (CHAVE) return CHAVE;
+    const raw = ler('prumo-chave-' + (COFRE && COFRE.salt));
+    if (!raw) return null;
+    try { CHAVE = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', true, ['decrypt']); await abrirCaixa(CHAVE, b64(COFRE.check)); return CHAVE; }
+    catch (e) { CHAVE = null; return null; }
+  }
+  function pedirSenha(volta) {
+    return new Promise((ok) => {
+      $('#senha-in').value = ''; $('#senha-erro').textContent = '';
+      $('#senha-voltar').onclick = () => { ir(volta); ok(null); };
+      const tentar = async () => {
+        $('#senha-ok').disabled = true; $('#senha-ok').textContent = 'Conferindo…';
+        try {
+          const k = await chaveDe($('#senha-in').value.trim().toLowerCase());
+          await abrirCaixa(k, b64(COFRE.check));
+          const raw = new Uint8Array(await crypto.subtle.exportKey('raw', k));
+          guardar('prumo-chave-' + COFRE.salt, btoa(String.fromCharCode(...raw)));
+          CHAVE = k; ok(k);
+        } catch (e) { $('#senha-erro').textContent = 'Senha incorreta. Confira com a coordenação.'; }
+        $('#senha-ok').disabled = false; $('#senha-ok').textContent = 'Entrar';
+      };
+      $('#senha-ok').onclick = tentar;
+      $('#senha-in').onkeydown = (e) => { if (e.key === 'Enter') tentar(); };
+      ir('senha'); setTimeout(() => $('#senha-in').focus(), 100);
+    });
+  }
+
+  // ---------- visualizador (pdf.js) ----------
+  let pdfjsPronto = null, pdfAtual = null, zoom = 1, voltaViewer = 'lista';
+  function carregarPdfjs() {
+    if (pdfjsPronto) return pdfjsPronto;
+    pdfjsPronto = new Promise((ok, erro) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+      s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; ok(pdfjsLib); };
+      s.onerror = () => { pdfjsPronto = null; erro(new Error('sem rede')); };
+      document.head.appendChild(s);
+    });
+    return pdfjsPronto;
+  }
+  async function abrirPdf(it, volta) {
+    const info = PDFS[it.c]; if (!info || !COFRE) return;
+    voltaViewer = volta;
+    let k = await chaveSalva();
+    if (!k) { k = await pedirSenha(volta); if (!k) return; }
+    $('#v-tit').textContent = it.t; $('#v-cod').textContent = it.s;
+    $('#v-st').innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3FB871;margin-right:6px"></span>${esc(M.pad(info.r))} · revisão liberada para a obra`;
+    $('#paginas').innerHTML = `<div style="margin:40px auto;text-align:center;font-size:14px;color:#E6DCCF;width:100%"><div class="giro" style="margin:0 auto 14px"></div>Abrindo a prancha (${info.mb} MB)…</div>`;
+    ir('viewer');
+    try {
+      const nomes = info.n ? Array.from({ length: info.n }, (_, i) => `p/${info.f}-${i}.bin`) : ['p/' + info.f];
+      const [lib, ...partes] = await Promise.all([carregarPdfjs(), ...nomes.map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error('arquivo'); return r.arrayBuffer(); }))]);
+      const tot = partes.reduce((a, p) => a + p.byteLength, 0), buf = new Uint8Array(tot); let pos = 0;
+      for (const p of partes) { buf.set(new Uint8Array(p), pos); pos += p.byteLength; }
+      const pdf = await abrirCaixa(k, buf);
+      pdfAtual = await lib.getDocument({ data: new Uint8Array(pdf) }).promise;
+      zoom = 1; await desenharPaginas();
+    } catch (e) {
+      $('#paginas').innerHTML = '<div style="margin:40px 20px;text-align:center;font-size:14px;color:#E6DCCF;width:100%">Não foi possível abrir agora. Confira a internet e tente de novo.</div>';
+    }
+  }
+  async function desenharPaginas() {
+    const box = $('#paginas'); box.innerHTML = '';
+    const largura = (box.clientWidth || window.innerWidth) - 24;
+    for (let n = 1; n <= pdfAtual.numPages; n++) {
+      const pg = await pdfAtual.getPage(n);
+      const v1 = pg.getViewport({ scale: 1 });
+      const esc1 = (largura * zoom) / v1.width;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let escala = esc1 * dpr;
+      const max = 4096 / Math.max(v1.width, v1.height);
+      escala = Math.min(escala, max);
+      const vp = pg.getViewport({ scale: escala });
+      const c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      c.style.width = Math.floor(v1.width * esc1) + 'px'; c.style.height = Math.floor(v1.height * esc1) + 'px';
+      box.appendChild(c);
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  }
+  $('#z-mais').addEventListener('click', () => { if (pdfAtual && zoom < 4) { zoom *= 1.6; desenharPaginas(); } });
+  $('#z-menos').addEventListener('click', () => { if (pdfAtual && zoom > 1) { zoom = Math.max(1, zoom / 1.6); desenharPaginas(); } });
+  $('#viewer-voltar').addEventListener('click', () => { pdfAtual = null; $('#paginas').innerHTML = ''; ir(voltaViewer); });
 
   // ---------- busca manual ----------
   function buscar(q) {
     const t = q.trim().toUpperCase();
     const tc = M.canon(t);
     const res = !t ? [] : DATA.itens.filter((it) => M.canon(it.s).includes(tc) || it.t.toUpperCase().includes(t)).slice(0, 30);
-    $('#lista-busca').innerHTML = res.map((it, i) => `<button class="linha" data-b="${i}"><b>${esc(it.s)}</b><span>${esc(it.t)}</span></button>`).join('') ||
+    $('#lista-busca').innerHTML = res.map((it, i) => `<button class="linha" data-b="${i}"><b style="text-transform:uppercase">${esc(it.t)}</b><span>${esc(it.s)}</span></button>`).join('') ||
       (t ? '<p style="color:var(--sub);font-size:14px">Nenhuma prancha encontrada.</p>' : '<p style="color:var(--sub);font-size:14px">Digite parte do código (ex.: 2001) ou do nome.</p>');
     document.querySelectorAll('#lista-busca [data-b]').forEach((b) => b.addEventListener('click', () => mostrar(res[Number(b.dataset.b)], null, false)));
   }
