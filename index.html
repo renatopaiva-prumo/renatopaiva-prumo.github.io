@@ -269,7 +269,7 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       s.onload = async () => {
         try {
           worker = await Tesseract.createWorker('eng');
-          await worker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/ ', tessedit_pageseg_mode: '11' });
+          await worker.setParameters({ tessedit_char_whitelist: LISTA_OK, tessedit_pageseg_mode: '11' });
           ok(worker);
         } catch (e) { leitorPronto = null; erro(e); }
       };
@@ -315,27 +315,72 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
     return c;
   }
 
+  const LISTA_OK = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/ ';
+  async function lerUsicon(img) {
+    await worker.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '' });
+    try {
+      const { data } = await worker.recognize(img, {}, { blocks: true });
+      const words = [];
+      (data.blocks || []).forEach((b) => b.paragraphs.forEach((p) => p.lines.forEach((l) => l.words.forEach((w) => words.push({ text: w.text, x: w.bbox.x0, y: w.bbox.y0 })))));
+      return M.usiconNumbers(words, img.width);
+    } finally {
+      await worker.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: LISTA_OK });
+    }
+  }
+
   async function processar(canvas) {
     $('#lendo').classList.add('on'); $('#lendo-txt').textContent = 'Lendo o carimbo…';
     try {
       await carregarLeitor();
-      let melhor = null;
+      let melhor = null, usi = null, solto = null;
       for (const graus of [0, 90, 270, 180]) {
-        const { data } = await worker.recognize(preparar(canvas, graus));
+        const img = preparar(canvas, graus);
+        const { data } = await worker.recognize(img);
         const cod = M.findCode(data.text, PREP);
         const rev = M.findRevision(data.text);
-        if (cod.matches.length && (!melhor || cod.score < melhor.cod.score)) melhor = { cod, rev, texto: data.text };
+        if (cod.matches.length && (!melhor || cod.score < melhor.cod.score)) melhor = { cod, rev };
         if (melhor && melhor.cod.score <= 0.08 && melhor.rev != null) break;
+        if (!usi && /CAPEAMENT|U\s?-?\s?8240/.test(data.text.toUpperCase())) usi = img;
+        if (!solto) solto = M.looksLikeCode(data.text);
         $('#lendo-txt').textContent = 'Girando a imagem…';
       }
+      if (!melhor && usi) {
+        $('#lendo-txt').textContent = 'Carimbo da Usicon…';
+        const n = await lerUsicon(usi);
+        $('#lendo').classList.remove('on');
+        const it = n.folha != null ? M.usiconItem(DATA.itens, n.folha) : null;
+        if (it) return mostrar(it, n.rev, true);
+        return escolher(DATA.itens.filter((x) => x.k === 'usicap'), n.rev, 'Qual folha do capeamento Usicon?');
+      }
       $('#lendo').classList.remove('on');
-      if (!melhor) { aviso('Não consegui ler. Chegue mais perto do código.'); return; }
+      if (!melhor) {
+        if (solto) return foraDaLista(solto);
+        aviso('Não consegui ler. Chegue mais perto do código.'); return;
+      }
       if (melhor.cod.matches.length > 1) return escolher(melhor.cod.matches, melhor.rev);
       mostrar(melhor.cod.matches[0], melhor.rev, true);
     } catch (e) {
       $('#lendo').classList.remove('on');
       aviso('Sem internet para carregar o leitor. Use "Digitar código".');
     }
+  }
+
+  function foraDaLista(codigo) {
+    $('#resultado').innerHTML = `
+      <div class="faixa orange"><button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:rgba(0,0,0,.12)">${voltarSvg('#2A211C')}</button>
+        <div style="margin-top:22px;display:flex;align-items:center;gap:14px"><div class="selo-res">${ICONE.orange}</div>
+        <div><div style="font-size:13px;font-weight:600">NÃO EXECUTAR SEM CONFERIR</div><h1 style="margin:2px 0 0;font-size:28px;line-height:1.1">Fora da lista de projetos</h1></div></div></div>
+      <div class="corpo">
+        <div class="card"><div class="rot">CÓDIGO LIDO</div><div class="gro" style="font-weight:700;font-size:17px;margin-top:4px;word-break:break-all">${esc(codigo)}</div></div>
+        <div class="alerta">Esta prancha não aparece na lista de projetos da obra. Pode ser leitura errada ou uma folha que a coordenação não controla. Confira o código e fale com a coordenação de projetos.</div>
+      </div>
+      <div style="margin-top:auto;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:10px">
+        <button class="btn claro" id="corrigir2">Digitar o código</button>
+        <button class="btn escuro" data-ir="camera">Ler outro carimbo</button>
+        <div class="rodape">Lista atualizada ${esc(DATA.atualizado)} · Prumo · por Renato Paiva</div>
+      </div>`;
+    $('#corrigir2').addEventListener('click', () => $('#digitar').click());
+    ir('resultado');
   }
 
   // ---------- resultado ----------
@@ -367,8 +412,9 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
     const linhas = [];
     if (it.dl) linhas.push(['Liberado em', it.dl]);
     if (it.tp) linhas.push(['Tipo', it.tp]);
-    linhas.push(['Status no Forma', it.st.charAt(0) + it.st.slice(1).toLowerCase()]);
-    const mudou = it.mu && mao != null && it.r != null && mao < it.r ? `<div class="card" style="font-size:14px;line-height:1.45"><div class="rot">O QUE MUDOU NA ${P(it.r)}</div><div style="margin-top:6px">${esc(it.mu)}</div></div>` : '';
+    linhas.push(it.st === 'VIGENTE' ? ['Status', 'Vigente (fora do Forma)'] : ['Status no Forma', it.st.charAt(0) + it.st.slice(1).toLowerCase()]);
+    const reemit = it.mu && it.al && /Reemitida/.test(it.al);
+    const mudou = it.mu && mao != null && it.r != null && (mao < it.r || reemit) ? `<div class="card" style="font-size:14px;line-height:1.45"><div class="rot">${reemit ? 'O QUE MUDOU NA ÚLTIMA EMISSÃO' : 'O QUE MUDOU NA ' + P(it.r)}</div><div style="margin-top:6px">${esc(it.mu)}</div></div>` : '';
     $('#resultado').innerHTML = `
       <div class="faixa ${v.tone}">
         <button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:${escuro ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.18)'}">${voltarSvg(escuro ? '#2A211C' : '#fff')}</button>
@@ -397,10 +443,10 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
     ir('resultado');
   }
 
-  function escolher(itens, rev) {
+  function escolher(itens, rev, titulo) {
     $('#resultado').innerHTML = `
       <div class="faixa ask"><button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:rgba(0,0,0,.12)">${voltarSvg('#2A211C')}</button>
-        <h1 style="margin:22px 0 0;font-size:26px;line-height:1.15">Qual destas é a sua prancha?</h1></div>
+        <h1 style="margin:22px 0 0;font-size:26px;line-height:1.15">${esc(titulo || 'Qual destas é a sua prancha?')}</h1></div>
       <div class="corpo">${itens.map((it, i) => `<button class="linha" data-i="${i}"><b>${esc(it.s)}</b><span>${esc(it.t)}</span></button>`).join('')}</div>`;
     document.querySelectorAll('#resultado [data-i]').forEach((b) => b.addEventListener('click', () => mostrar(itens[Number(b.dataset.i)], rev, true)));
     ir('resultado');

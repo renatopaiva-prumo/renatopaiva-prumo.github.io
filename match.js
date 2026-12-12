@@ -29,7 +29,7 @@
   const FORMAT = /-(A[0-9N]|I[0-9])$/;
 
   function prepare(items) {
-    return items.map((it) => {
+    return items.filter((it) => !it.k && canon(it.s).length >= 7).map((it) => {
       const full = canon(it.s);
       const core = FORMAT.test(it.s) ? canon(it.s.replace(FORMAT, '')) : null;
       return { it, full, core };
@@ -49,6 +49,44 @@
     if (!top || top.score > 0.25) return { matches: [], score: top ? top.score : 1 };
     const close = scored.filter((s) => s.score <= top.score + 0.02).slice(0, 4);
     return { matches: close.map((s) => s.it), score: top.score };
+  }
+
+  // Algo com cara de código de prancha (ex.: CIV-2001-EST-GER-AN), para avisar quando não está na lista.
+  function looksLikeCode(text) {
+    const up = String(text).toUpperCase();
+    const m = up.match(/[A-Z]{3}\s?-\s?[0-9OIL]{4}\s?-\s?[A-Z]{3}(?:\s?-\s?[A-Z]{3})?(?:\s?-\s?[A-Z][0-9N])?/);
+    return m ? m[0].replace(/\s/g, '') : null;
+  }
+
+  // Carimbo da Usicon (capeamento): Nº cliente U-8240-25 + Folha + Revisão sem "R".
+  function isUsicon(text) {
+    const up = String(text).toUpperCase();
+    return /U\s?-?\s?8240/.test(up) || /CAPEAMENT/.test(up) || /USIC0?ON|USICON/.test(up);
+  }
+  // words: [{text, x, y}] com a imagem de largura w. Na coluna da direita do carimbo,
+  // de cima para baixo: Revisão, Folha (números de 2 dígitos).
+  function usiconNumbers(words, w) {
+    const clean = (t) => String(t).replace(/[^0-9A-Za-zÀ-ú]/g, '');
+    const ws = words.map((p) => ({ ...p, t: clean(p.text) }));
+    const nums = ws.filter((p) => /^\d{2}$/.test(p.t));
+    const near = (lab, skip) => {
+      if (!lab) return null;
+      const c = nums.filter((n) => n !== skip && n.y > lab.y - 5)
+        .map((n) => ({ n, d: Math.hypot(n.x - lab.x, (n.y - lab.y) * 1.5) }))
+        .sort((a, b) => a.d - b.d)[0];
+      return c ? c.n : null;
+    };
+    const revL = ws.find((p) => /^REVIS/i.test(p.t));
+    const folL = ws.find((p) => /^(FOLHA|PAPER)$/i.test(p.t));
+    let r = near(revL), f = near(folL, r);
+    if (!r || !f) {
+      const right = nums.filter((p) => p.x > w * 0.55).sort((a, b) => a.y - b.y);
+      if (right.length >= 2) { r = r || right[0]; f = f || right.find((x) => x !== r); }
+    }
+    return { rev: r ? Number(r.t) : null, folha: f ? Number(f.t) : null };
+  }
+  function usiconItem(items, folha) {
+    return items.find((it) => it.k === 'usicap' && it.f === folha) || null;
   }
 
   // Revisão no formato R00, R03... (o leitor às vezes troca 0 por O).
@@ -81,6 +119,13 @@
     if (vig == null)
       return { ...base, tone: 'orange', kicker: 'CONFERIR', title: 'Revisão não cadastrada', note: 'A lista não tem a revisão desta prancha. Fale com a coordenação de projetos.' };
 
+    if (it.st === 'VIGENTE') {
+      if (hand === vig)
+        return { ...base, tone: it.al ? 'orange' : 'green', kicker: it.al ? 'CONFERIR' : 'PODE EXECUTAR', title: 'Revisão vigente', note: 'Projeto de terceiro, controlado fora do Forma.' };
+      if (hand < vig)
+        return { ...base, tone: 'orange', kicker: 'NÃO EXECUTAR COM ESTA FOLHA', title: 'Revisão desatualizada', note: `A revisão vigente é a ${pad(vig)}.` };
+      return { ...base, tone: 'orange', kicker: 'CONFERIR', title: 'Revisão mais nova que a lista', note: `A lista está na ${pad(vig)}. Confira com a coordenação de projetos.` };
+    }
     if (hand === vig) {
       switch (it.sit) {
         case 'LIBERADO':
@@ -110,6 +155,6 @@
     return { ...base, tone: 'orange', kicker: 'CONFERIR', title: 'Revisão mais nova que a lista', note: `A lista está na ${pad(vig)}. Confira com a coordenação de projetos.` };
   }
 
-  const api = { canon, findCode, findRevision, verdict, prepare, pad };
+  const api = { canon, findCode, findRevision, verdict, prepare, pad, looksLikeCode, isUsicon, usiconNumbers, usiconItem };
   if (typeof module !== 'undefined') module.exports = api; else root.PrumoMatch = api;
 })(this);
