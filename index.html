@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prumo</title>
+<meta name="description" content="A obra alinhada – confira o projeto antes de executar.">
+<meta name="theme-color" content="#C2410C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prumo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--areia:#F3EDE4;--terra:#C2410C;--tinta:#2A211C;--sub:#6B5B50;--borda:#E6DCCF;--chip:#EFE6DA;--verde:#1E7B45;--verm:#B42318;--lar:#F08C00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--areia);color:var(--tinta);font-family:Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px);max-width:520px;margin:0 auto;animation:entra .25s ease-out}
+.tela.on{display:flex}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{height:54px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;font:700 16px 'Space Grotesk',sans-serif;width:100%;text-decoration:none}
+.btn.terra{background:var(--terra);color:#fff}.btn.escuro{background:var(--tinta);color:var(--areia)}
+.btn.claro{background:#fff;border:1px solid var(--borda);color:var(--tinta)}
+.redondo{width:44px;height:44px;border-radius:50%;border:1px solid var(--borda);background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.card{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:14px 16px}
+.rot{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.2px}
+.rodape{font-size:11px;color:#6F5F53;text-align:center}
+/* abertura */
+#abertura{align-items:center;justify-content:center}
+.pl{display:inline-block;animation:pl-in 1.8s cubic-bezier(.2,.9,.25,1.25) both}
+@keyframes pl-in{0%{transform:translateY(var(--y)) rotate(var(--r));opacity:.35}100%{transform:none;opacity:1}}
+.pb{transform-origin:50% 0;animation:pb-sw 2s cubic-bezier(.3,.7,.3,1) both}
+@keyframes pb-sw{0%{transform:rotate(28deg)}35%{transform:rotate(-16deg)}65%{transform:rotate(7deg)}85%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.tg{animation:tg-in .5s ease-out 1.9s both}
+@keyframes tg-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* início */
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.bloco{height:168px;border-radius:20px;padding:18px;border:1px solid var(--borda);background:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .15s}
+.bloco:active{transform:scale(.97)}
+.bloco.ativo{background:var(--terra);border-color:var(--terra);color:#fff}
+.bloco .nome{font:700 18px/1.15 'Space Grotesk',sans-serif}.bloco .sub{font-size:12px;margin-top:4px;color:var(--sub)}
+.bloco.ativo .sub{color:#fff}
+.selo{font-size:10px;font-weight:600;color:var(--sub);background:var(--chip);padding:4px 8px;border-radius:999px}
+.aviso{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--tinta);color:var(--areia);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;white-space:nowrap}
+.aviso.on{opacity:1}
+/* câmera */
+#camera{padding:0;background:#241B16;color:var(--areia);max-width:none}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#241B16}
+.topo-cam{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 16px) 20px 0}
+.vidro{background:rgba(0,0,0,.55);border:0;color:var(--areia)}
+#moldura{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(82vw,340px);height:min(62vw,260px);border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.55);z-index:1}
+#moldura i{position:absolute;width:44px;height:44px;border:5px solid #E8743B}
+#moldura i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:16px}
+#moldura i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:16px}
+#moldura i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-bottom-left-radius:16px}
+#moldura i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:16px}
+.dica-cam{position:absolute;left:0;right:0;top:calc(40% + min(31vw,130px) + 24px);text-align:center;padding:0 32px;z-index:2}
+.base-cam{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 36px);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:2}
+#disparo{width:78px;height:78px;border-radius:50%;background:var(--areia);border:0;box-shadow:0 0 0 5px rgba(243,237,228,.35);display:flex;align-items:center;justify-content:center}
+#disparo span{width:62px;height:62px;border-radius:50%;border:3px solid #241B16}
+#lendo{position:absolute;inset:0;background:rgba(36,27,22,.85);z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:600 16px Inter}
+#lendo.on{display:flex}
+.giro{width:46px;height:46px;border-radius:50%;border:4px solid rgba(243,237,228,.25);border-top-color:#E8743B;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* resultado */
+#resultado{padding:0}
+.faixa{padding:calc(env(safe-area-inset-top) + 24px) 20px 26px;border-radius:0 0 28px 28px;color:#fff}
+.faixa.green{background:var(--verde)}.faixa.red{background:var(--verm)}.faixa.orange,.faixa.ask{background:var(--lar);color:var(--tinta)}
+.selo-res{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#fff}
+.faixa.orange .selo-res,.faixa.ask .selo-res{background:var(--tinta)}
+.corpo{padding:20px;display:flex;flex-direction:column;gap:12px}
+.revs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.revnum{font:700 26px 'Space Grotesk',sans-serif;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-width:58px;height:44px;border-radius:12px;border:1px solid var(--borda);background:#fff;font:700 16px 'Space Grotesk',sans-serif}
+.alerta{background:#FDF0DC;border:1px solid #F3D39B;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.45}.alerta.verm{background:#FCEBE9;border-color:#F3C4BE}
+/* busca */
+#busca input{height:52px;border-radius:14px;border:1px solid var(--borda);padding:0 16px;font:16px Inter;width:100%;background:#fff;color:var(--tinta)}
+.linha{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px 14px;margin-top:8px}
+.linha b{font-family:'Space Grotesk',sans-serif;font-size:15px}.linha span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+@media (prefers-reduced-motion:reduce){.pl,.pb,.tg,.tela{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ABERTURA -->
+<section id="abertura" class="tela on" aria-label="Abertura">
+  <svg class="pb" width="44" height="92" viewBox="0 0 44 92" aria-hidden="true"><line x1="22" y1="0" x2="22" y2="52" stroke="#2A211C" stroke-width="2.5"/><path d="M10 52h24l-12 36z" fill="#C2410C" stroke="#2A211C" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <div role="img" aria-label="prumo" style="margin-top:14px;font:700 64px/1 'Space Grotesk',sans-serif;letter-spacing:-1.5px"><span class="pl" style="--y:-26px;--r:-18deg">p</span><span class="pl" style="--y:18px;--r:14deg">r</span><span class="pl" style="--y:-12px;--r:22deg">u</span><span class="pl" style="--y:24px;--r:-12deg">m</span><span class="pl" style="--y:-20px;--r:16deg">o</span></div>
+  <div class="tg" style="margin-top:14px;font-size:16px;color:var(--sub)">a obra alinhada</div>
+  <div class="rodape" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);left:0;right:0">por Renato Paiva</div>
+</section>
+
+<!-- INÍCIO -->
+<section id="inicio" class="tela" aria-label="Início">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><line x1="15" y1="1" x2="15" y2="12" stroke="#2A211C" stroke-width="2"/><path d="M9 12h12l-6 15z" fill="#C2410C" stroke="#2A211C" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="gro" style="font-weight:700;font-size:26px;letter-spacing:-.5px">prumo</span>
+    </div>
+    <span style="font-size:12px;font-weight:600;background:var(--tinta);color:var(--areia);padding:6px 10px;border-radius:999px">SPO06 · Osasco</span>
+  </div>
+  <div style="margin-top:36px">
+    <p id="saudacao" style="margin:0;font-size:15px;color:var(--sub)">Olá</p>
+    <h1 style="margin:4px 0 0;font-size:30px;line-height:1.15">O que você precisa agora?</h1>
+  </div>
+  <div class="grade">
+    <button class="bloco ativo" id="b-leitor">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1"/></svg>
+      <div><div class="nome">Leitor de Carimbo</div><div class="sub">Toque para ler</div></div>
+    </button>
+    <button class="bloco em-breve">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="selo">Em breve</span></div>
+      <div><div class="nome">Lista de Projetos</div><div class="sub">Abrir pranchas</div></div>
+    </button>
+    <button class="bloco em-breve">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="selo">Em breve</span></div>
+      <div><div class="nome">Cronograma</div><div class="sub">Etapas da obra</div></div>
+    </button>
+    <button class="bloco em-breve">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg><span class="selo">Em breve</span></div>
+      <div><div class="nome">RDO</div><div class="sub">Diário de obra</div></div>
+    </button>
+  </div>
+  <div class="card" style="margin-top:16px;display:flex;align-items:center;gap:12px">
+    <span id="ponto" style="width:10px;height:10px;border-radius:50%;background:#B8AA9E;flex:none"></span>
+    <div style="font-size:13px;line-height:1.35"><div style="font-weight:600">Lista de projetos</div><div id="info-lista" style="color:var(--sub)">carregando…</div></div>
+  </div>
+  <div class="rodape" style="margin-top:auto;padding-top:24px">Prumo · por Renato Paiva</div>
+</section>
+
+<!-- PRIMEIRO ACESSO -->
+<section id="tutorial" class="tela" aria-label="Onde apontar a câmera">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <button class="redondo" data-ir="inicio" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <span style="font-size:12px;font-weight:600;color:var(--sub)">Como usar</span><span style="width:44px"></span>
+  </div>
+  <h1 style="margin:28px 0 0;font-size:28px;line-height:1.15">Aponte para o código e a revisão</h1>
+  <p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:#4A3E36">O app só precisa dessas duas informações do carimbo. Não precisa pegar o carimbo inteiro.</p>
+  <div class="card" style="margin-top:22px;padding:10px"><img src="exemplo-carimbo.jpg" alt="Exemplo de carimbo com o código e a revisão destacados" style="width:100%;aspect-ratio:730/400;object-fit:cover;border-radius:12px;display:block"></div>
+  <ol style="margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.4">
+    <li style="display:flex;gap:12px"><b class="num">1</b><span>Encaixe o <strong>código e a revisão</strong> dentro da moldura.</span></li>
+    <li style="display:flex;gap:12px"><b class="num">2</b><span>Chegue perto: as letras precisam aparecer grandes e nítidas.</span></li>
+    <li style="display:flex;gap:12px"><b class="num">3</b><span>A folha pode estar de lado, o app endireita sozinho.</span></li>
+  </ol>
+  <div style="margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px">
+    <button class="btn terra" id="entendi">Entendi, abrir câmera</button>
+    <div class="rodape" style="font-size:12px">Para rever, toque no <strong>?</strong> na tela da câmera</div>
+  </div>
+</section>
+
+<!-- CÂMERA -->
+<section id="camera" class="tela" aria-label="Leitor de carimbo">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="moldura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="topo-cam">
+    <button class="redondo vidro" data-ir="inicio" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EDE4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <span class="gro vidro" style="font-weight:700;font-size:17px;padding:10px 16px;border-radius:999px">Leitor de Carimbo</span>
+    <button class="redondo vidro" id="lanterna" aria-label="Lanterna" style="visibility:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EDE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+  </div>
+  <div class="dica-cam">
+    <div class="gro" style="font-weight:700;font-size:20px">Encaixe o carimbo na moldura</div>
+    <div id="dica" style="font-size:14px;color:#E6DCCF;margin-top:6px;line-height:1.4">Só o código e a revisão. Segure firme por um instante.</div>
+  </div>
+  <div class="base-cam">
+    <button class="vidro" id="digitar" style="height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500">Digitar código</button>
+    <button id="disparo" aria-label="Fotografar carimbo"><span></span></button>
+    <span style="width:112px;display:flex;justify-content:flex-end"><button class="redondo vidro" data-ir="tutorial" aria-label="Ajuda: onde apontar a câmera" style="font:700 20px 'Space Grotesk',sans-serif">?</button></span>
+  </div>
+  <input type="file" id="arquivo" accept="image/*" capture="environment" hidden>
+  <div id="lendo"><div class="giro"></div><div id="lendo-txt">Lendo o carimbo…</div></div>
+</section>
+
+<!-- RESULTADO -->
+<section id="resultado" class="tela" aria-label="Resultado"></section>
+
+<!-- BUSCA MANUAL -->
+<section id="busca" class="tela" aria-label="Digitar código">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="redondo" data-ir="camera" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2 style="margin:0;font-size:22px">Digitar código</h2>
+  </div>
+  <label for="q" class="rot" style="margin-top:22px;display:block">Código ou nome da prancha</label>
+  <input id="q" type="search" placeholder="Ex.: CIV-2001 ou sala diesel" autocomplete="off" style="margin-top:8px">
+  <div id="lista-busca" style="margin-top:6px"></div>
+</section>
+
+<div class="aviso" id="aviso"></div>
+
+<script src="match.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const M = window.PrumoMatch;
+  let DATA = { atualizado: '', itens: [] }, PREP = [];
+  let stream = null, worker = null;
+
+  // ---------- navegação ----------
+  function ir(id) {
+    document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('on', t.id === id));
+    if (id === 'camera') abrirCamera(); else fecharCamera();
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ir]');
+    if (b) ir(b.dataset.ir);
+  });
+  function aviso(txt) {
+    const a = $('#aviso'); a.textContent = txt; a.classList.add('on');
+    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2200);
+  }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ---------- abertura e início ----------
+  const h = new Date().getHours();
+  $('#saudacao').textContent = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => ir('inicio'), reduz ? 600 : 2900);
+
+  document.querySelectorAll('.em-breve').forEach((b) => b.addEventListener('click', () => aviso('Esse módulo está chegando')));
+  $('#b-leitor').addEventListener('click', () => ir(ler('prumo-tutorial') ? 'camera' : 'tutorial'));
+  $('#entendi').addEventListener('click', () => { guardar('prumo-tutorial', '1'); ir('camera'); });
+
+  fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+    DATA = d; PREP = M.prepare(d.itens);
+    $('#info-lista').textContent = `Atualizada ${d.atualizado} · ${d.itens.length} pranchas`;
+    $('#ponto').style.background = '#1E7B45';
+  }).catch(() => { $('#info-lista').textContent = 'Sem conexão – não foi possível carregar'; $('#ponto').style.background = '#B42318'; });
+
+  // ---------- câmera ----------
+  async function abrirCamera() {
+    if (stream) return;
+    carregarLeitor().catch(() => {});
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      $('#video').srcObject = stream;
+      const track = stream.getVideoTracks()[0];
+      const cap = track.getCapabilities ? track.getCapabilities() : {};
+      $('#lanterna').style.visibility = cap.torch ? 'visible' : 'hidden';
+    } catch (e) {
+      stream = null;
+      $('#dica').textContent = 'Não consegui abrir a câmera aqui. Toque no botão para tirar a foto.';
+    }
+  }
+  function fecharCamera() {
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  }
+  let torch = false;
+  $('#lanterna').addEventListener('click', () => {
+    if (!stream) return; torch = !torch;
+    stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }).catch(() => {});
+  });
+  $('#digitar').addEventListener('click', () => { ir('busca'); $('#q').value = ''; buscar(''); setTimeout(() => $('#q').focus(), 50); });
+
+  // leitor de texto (roda no próprio celular)
+  let leitorPronto = null;
+  function carregarLeitor() {
+    if (leitorPronto) return leitorPronto;
+    leitorPronto = new Promise((ok, erro) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = async () => {
+        try {
+          worker = await Tesseract.createWorker('eng');
+          await worker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/ ', tessedit_pageseg_mode: '11' });
+          ok(worker);
+        } catch (e) { leitorPronto = null; erro(e); }
+      };
+      s.onerror = () => { leitorPronto = null; erro(new Error('sem rede')); };
+      document.head.appendChild(s);
+    });
+    return leitorPronto;
+  }
+
+  $('#disparo').addEventListener('click', () => {
+    if (!stream) { $('#arquivo').click(); return; }
+    const v = $('#video');
+    if (!v.videoWidth) return;
+    // recorta só a área da moldura, levando em conta o "cover" do vídeo
+    const vr = v.getBoundingClientRect(), fr = $('#moldura').getBoundingClientRect();
+    const esc = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight);
+    const offX = (v.videoWidth * esc - vr.width) / 2, offY = (v.videoHeight * esc - vr.height) / 2;
+    const sx = (fr.left - vr.left + offX) / esc, sy = (fr.top - vr.top + offY) / esc;
+    const sw = fr.width / esc, sh = fr.height / esc;
+    const c = document.createElement('canvas');
+    c.width = Math.round(sw); c.height = Math.round(sh);
+    c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    processar(c);
+  });
+  $('#arquivo').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); processar(c); };
+    img.src = URL.createObjectURL(f); e.target.value = '';
+  });
+
+  // prepara a imagem: cinza, mais contraste e tamanho bom para leitura
+  function preparar(src, graus) {
+    const alvo = 1600, s = Math.min(2.5, alvo / Math.max(src.width, src.height));
+    const w = Math.round(src.width * s), hh = Math.round(src.height * s);
+    const rot = graus % 180 !== 0;
+    const c = document.createElement('canvas');
+    c.width = rot ? hh : w; c.height = rot ? w : hh;
+    const g = c.getContext('2d');
+    g.filter = 'grayscale(1) contrast(1.4)';
+    g.translate(c.width / 2, c.height / 2); g.rotate(graus * Math.PI / 180);
+    g.drawImage(src, -w / 2, -hh / 2, w, hh);
+    return c;
+  }
+
+  async function processar(canvas) {
+    $('#lendo').classList.add('on'); $('#lendo-txt').textContent = 'Lendo o carimbo…';
+    try {
+      await carregarLeitor();
+      let melhor = null;
+      for (const graus of [0, 90, 270, 180]) {
+        const { data } = await worker.recognize(preparar(canvas, graus));
+        const cod = M.findCode(data.text, PREP);
+        const rev = M.findRevision(data.text);
+        if (cod.matches.length && (!melhor || cod.score < melhor.cod.score)) melhor = { cod, rev, texto: data.text };
+        if (melhor && melhor.cod.score <= 0.08 && melhor.rev != null) break;
+        $('#lendo-txt').textContent = 'Girando a imagem…';
+      }
+      $('#lendo').classList.remove('on');
+      if (!melhor) { aviso('Não consegui ler. Chegue mais perto do código.'); return; }
+      if (melhor.cod.matches.length > 1) return escolher(melhor.cod.matches, melhor.rev);
+      mostrar(melhor.cod.matches[0], melhor.rev, true);
+    } catch (e) {
+      $('#lendo').classList.remove('on');
+      aviso('Sem internet para carregar o leitor. Use "Digitar código".');
+    }
+  }
+
+  // ---------- resultado ----------
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ICONE = {
+    green: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E7B45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>',
+    red: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    orange: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F08C00" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>',
+    ask: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F08C00" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>'
+  };
+  const voltarSvg = (cor) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
+
+  function mostrar(it, mao, lido) {
+    const v = M.verdict(it, mao);
+    const escuro = v.tone === 'orange' || v.tone === 'ask';
+    const P = M.pad;
+    let revs = '';
+    if (v.tone === 'ask' || mao == null) {
+      const max = Math.max(it.r ?? 0, it.ul ?? 0, 3);
+      revs = `<div class="card"><div class="rot">REVISÃO NA SUA MÃO</div><div class="chips">${Array.from({ length: max + 1 }, (_, n) => `<button data-rev="${n}">${P(n)}</button>`).join('')}</div></div>`;
+    } else {
+      const corVig = v.tone === 'green' ? 'var(--verde)' : 'var(--tinta)';
+      const riscado = mao < (it.r ?? mao) && v.title === 'Revisão desatualizada';
+      revs = `<div class="revs">
+        <div class="card"><div class="rot">NA SUA MÃO</div><div class="revnum" style="${riscado ? 'color:var(--verm);text-decoration:line-through' : ''}">${P(mao)}</div></div>
+        <div class="card"><div class="rot">ÚLTIMA DA LISTA</div><div class="revnum" style="color:${corVig}">${it.r != null ? P(it.r) : '—'}</div></div>
+      </div>`;
+    }
+    const linhas = [];
+    if (it.dl) linhas.push(['Liberado em', it.dl]);
+    if (it.tp) linhas.push(['Tipo', it.tp]);
+    linhas.push(['Status no Forma', it.st.charAt(0) + it.st.slice(1).toLowerCase()]);
+    const mudou = it.mu && mao != null && it.r != null && mao < it.r ? `<div class="card" style="font-size:14px;line-height:1.45"><div class="rot">O QUE MUDOU NA ${P(it.r)}</div><div style="margin-top:6px">${esc(it.mu)}</div></div>` : '';
+    $('#resultado').innerHTML = `
+      <div class="faixa ${v.tone}">
+        <button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:${escuro ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.18)'}">${voltarSvg(escuro ? '#2A211C' : '#fff')}</button>
+        <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
+          <div class="selo-res">${ICONE[v.tone]}</div>
+          <div><div style="font-size:13px;font-weight:600">${esc(v.kicker)}</div><h1 style="margin:2px 0 0;font-size:28px;line-height:1.1">${esc(v.title)}</h1></div>
+        </div>
+      </div>
+      <div class="corpo">
+        <div class="card"><div class="rot">PRANCHA · ${esc(it.d.toUpperCase())}</div>
+          <div class="gro" style="font-weight:700;font-size:17px;margin-top:4px;word-break:break-all">${esc(it.s)}</div>
+          <div style="font-size:14px;margin-top:6px;line-height:1.4">${esc(it.t)}</div></div>
+        ${revs}
+        ${v.note ? `<div class="${v.tone === 'green' ? 'card' : v.tone === 'red' ? 'alerta verm' : 'alerta'}" style="font-size:14px;line-height:1.45">${esc(v.note)}</div>` : ''}
+        ${it.al ? `<div class="alerta"><b>Atenção:</b> ${esc(it.al)}</div>` : ''}
+        ${mudou}
+        <div class="card" style="font-size:14px;line-height:1.6">${linhas.map(([a, b]) => `<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:var(--sub)">${esc(a)}</span><span style="font-weight:600;text-align:right">${esc(b)}</span></div>`).join('')}</div>
+      </div>
+      <div style="margin-top:auto;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:10px">
+        ${lido ? `<div class="rodape" style="font-size:12px;color:var(--sub)">Lido: <strong>${esc(it.s)}${mao != null ? ' · ' + P(mao) : ''}</strong> — <a href="#" id="corrigir" style="color:var(--tinta)">não é isso? corrigir</a></div>` : ''}
+        <button class="btn escuro" data-ir="camera">Ler outro carimbo</button>
+        <div class="rodape">Lista atualizada ${esc(DATA.atualizado)} · Prumo · por Renato Paiva</div>
+      </div>`;
+    document.querySelectorAll('#resultado [data-rev]').forEach((b) => b.addEventListener('click', () => mostrar(it, Number(b.dataset.rev), lido)));
+    const corr = $('#corrigir'); if (corr) corr.addEventListener('click', (e) => { e.preventDefault(); $('#digitar').click(); });
+    ir('resultado');
+  }
+
+  function escolher(itens, rev) {
+    $('#resultado').innerHTML = `
+      <div class="faixa ask"><button class="redondo" data-ir="camera" aria-label="Voltar" style="border:0;background:rgba(0,0,0,.12)">${voltarSvg('#2A211C')}</button>
+        <h1 style="margin:22px 0 0;font-size:26px;line-height:1.15">Qual destas é a sua prancha?</h1></div>
+      <div class="corpo">${itens.map((it, i) => `<button class="linha" data-i="${i}"><b>${esc(it.s)}</b><span>${esc(it.t)}</span></button>`).join('')}</div>`;
+    document.querySelectorAll('#resultado [data-i]').forEach((b) => b.addEventListener('click', () => mostrar(itens[Number(b.dataset.i)], rev, true)));
+    ir('resultado');
+  }
+
+  // ---------- busca manual ----------
+  function buscar(q) {
+    const t = q.trim().toUpperCase();
+    const tc = M.canon(t);
+    const res = !t ? [] : DATA.itens.filter((it) => M.canon(it.s).includes(tc) || it.t.toUpperCase().includes(t)).slice(0, 30);
+    $('#lista-busca').innerHTML = res.map((it, i) => `<button class="linha" data-b="${i}"><b>${esc(it.s)}</b><span>${esc(it.t)}</span></button>`).join('') ||
+      (t ? '<p style="color:var(--sub);font-size:14px">Nenhuma prancha encontrada.</p>' : '<p style="color:var(--sub);font-size:14px">Digite parte do código (ex.: 2001) ou do nome.</p>');
+    document.querySelectorAll('#lista-busca [data-b]').forEach((b) => b.addEventListener('click', () => mostrar(res[Number(b.dataset.b)], null, false)));
+  }
+  $('#q').addEventListener('input', (e) => buscar(e.target.value));
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+<style>.num{width:28px;height:28px;border-radius:50%;background:var(--terra);color:#fff;font:700 14px Inter;display:flex;align-items:center;justify-content:center;flex:none}</style>
+</body>
+</html>
