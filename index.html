@@ -578,7 +578,7 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
   const abrirCaixa = (k, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
   async function chaveSalva() {
     if (CHAVE) return CHAVE;
-    const raw = ler('prumo-chave-' + (COFRE && COFRE.salt));
+    const raw = ler('prumo-chave-' + (COFRE && (COFRE.wsalt || COFRE.salt)));
     if (!raw) return null;
     try { CHAVE = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', true, ['decrypt']); await abrirCaixa(CHAVE, b64(COFRE.check)); return CHAVE; }
     catch (e) { CHAVE = null; return null; }
@@ -590,11 +590,18 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       const tentar = async () => {
         $('#senha-ok').disabled = true; $('#senha-ok').textContent = 'Conferindo…';
         try {
-          const k = await chaveDe($('#senha-in').value.trim().toLowerCase());
+          const senha = $('#senha-in').value.trim().toLowerCase();
+          let k;
+          if (COFRE.wrap) {
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+            const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(COFRE.wsalt), iterations: COFRE.witer, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+            const bruta = await abrirCaixa(kek, b64(COFRE.wrap));
+            k = await crypto.subtle.importKey('raw', bruta, 'AES-GCM', true, ['decrypt']);
+          } else k = await chaveDe(senha);
           await abrirCaixa(k, b64(COFRE.check));
           const raw = new Uint8Array(await crypto.subtle.exportKey('raw', k));
-          guardar('prumo-chave-' + COFRE.salt, btoa(String.fromCharCode(...raw)));
-          CHAVE = k; ok(k);
+          guardar('prumo-chave-' + (COFRE.wsalt || COFRE.salt), btoa(String.fromCharCode(...raw)));
+          CHAVE = k; $('#senha-erro').textContent = ''; ok(k);
         } catch (e) { $('#senha-erro').textContent = 'Senha incorreta. Confira com a coordenação.'; }
         $('#senha-ok').disabled = false; $('#senha-ok').textContent = 'Entrar';
       };
