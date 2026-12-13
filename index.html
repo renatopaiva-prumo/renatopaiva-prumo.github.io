@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Prumo</title>
 <meta name="description" content="A obra alinhada – confira o projeto antes de executar.">
 <meta name="theme-color" content="#C2410C">
@@ -99,10 +99,11 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 /* visualizador */
 #viewer{padding:0;background:#3A302A;color:var(--areia);max-width:none}
 #viewer .topo{background:#241B16;padding:calc(env(safe-area-inset-top) + 14px) 14px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
-#paginas{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+html,body{touch-action:manipulation}
+#paginas{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;position:relative}
+#folhas{padding:12px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;transform-origin:0 0;width:max-content;min-width:100%;box-sizing:border-box}
+.dica-pinca{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:rgba(36,27,22,.9);color:#F3EDE4;font:500 13px Inter,sans-serif;padding:10px 16px;border-radius:999px;pointer-events:none;transition:opacity .6s;z-index:3}
 #paginas canvas{background:#fff;border-radius:3px;display:block}
-.zoom{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:10px;z-index:3}
-.zoom button{width:48px;height:48px;border-radius:50%;border:0;background:#241B16;color:var(--areia);font:700 22px Inter;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.pl,.pb,.tg,.tela{animation:none}}
 </style>
 </head>
@@ -240,9 +241,10 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       <div id="v-cod" style="font-size:11px;color:#E6DCCF;margin-top:2px"></div>
       <div id="v-st" style="font-size:12px;margin-top:3px"></div>
     </div>
+    <button class="redondo" id="v-baixar" aria-label="Baixar prancha" disabled style="border:0;background:rgba(255,255,255,.1);margin-left:auto;flex:none;opacity:.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EDE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
   </div>
   <div id="paginas"></div>
-  <div class="zoom"><button id="z-mais" aria-label="Aumentar">+</button><button id="z-menos" aria-label="Diminuir">−</button></div>
+  <div class="dica-pinca" id="dica-pinca" style="opacity:0">Use dois dedos para aproximar</div>
 </section>
 
 <!-- BUSCA MANUAL -->
@@ -624,7 +626,19 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
     });
     return pdfjsPronto;
   }
+  let pdfBaixar = null;
+  $('#v-baixar').addEventListener('click', async () => {
+    if (!pdfBaixar) return;
+    const arq = new File([pdfBaixar.bytes], pdfBaixar.nome, { type: 'application/pdf' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], title: pdfBaixar.nome }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const url = URL.createObjectURL(arq), a = document.createElement('a');
+    a.href = url; a.download = pdfBaixar.nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  });
   async function abrirPdf(it, volta) {
+    pdfBaixar = null; $('#v-baixar').disabled = true; $('#v-baixar').style.opacity = .35;
     const info = PDFS[it.c]; if (!info || !COFRE) return;
     voltaViewer = volta;
     let k = await chaveSalva();
@@ -639,34 +653,103 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
       const tot = partes.reduce((a, p) => a + p.byteLength, 0), buf = new Uint8Array(tot); let pos = 0;
       for (const p of partes) { buf.set(new Uint8Array(p), pos); pos += p.byteLength; }
       const pdf = await abrirCaixa(k, buf);
+      pdfBaixar = { bytes: pdf, nome: `${it.c}_${M.pad(info.r)}.pdf` };
+      $('#v-baixar').disabled = false; $('#v-baixar').style.opacity = 1;
       pdfAtual = await lib.getDocument({ data: new Uint8Array(pdf) }).promise;
       zoom = 1; await desenharPaginas();
     } catch (e) {
-      $('#paginas').innerHTML = '<div style="margin:40px 20px;text-align:center;font-size:14px;color:#E6DCCF;width:100%">Não foi possível abrir agora. Confira a internet e tente de novo.</div>';
+      console.warn('prumo-viewer', e);
+      $('#paginas').innerHTML = '<div style="margin:40px 20px;text-align:center;font-size:14px;color:#E6DCCF">Não foi possível abrir agora. Confira a internet e tente de novo.</div>';
     }
   }
+  // páginas: tamanho na tela (CSS) muda na hora; a nitidez é refeita logo depois
+  let paginas = [], vezRender = 0;
+  const ZMAX = 6;
   async function desenharPaginas() {
-    const box = $('#paginas'); box.innerHTML = '';
-    const largura = (box.clientWidth || window.innerWidth) - 24;
+    const box = $('#paginas');
+    box.innerHTML = '<div id="folhas"></div>';
+    paginas = [];
     for (let n = 1; n <= pdfAtual.numPages; n++) {
       const pg = await pdfAtual.getPage(n);
-      const v1 = pg.getViewport({ scale: 1 });
-      const esc1 = (largura * zoom) / v1.width;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let escala = esc1 * dpr;
-      const max = 4096 / Math.max(v1.width, v1.height);
-      escala = Math.min(escala, max);
-      const vp = pg.getViewport({ scale: escala });
       const c = document.createElement('canvas');
-      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-      c.style.width = Math.floor(v1.width * esc1) + 'px'; c.style.height = Math.floor(v1.height * esc1) + 'px';
-      box.appendChild(c);
-      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      $('#folhas').appendChild(c);
+      paginas.push({ pg, v1: pg.getViewport({ scale: 1 }), c });
+    }
+    ajustarTamanho(); await nitidez();
+    const d = $('#dica-pinca');
+    if (!ler('prumo-dica-pinca')) { d.style.opacity = 1; setTimeout(() => { d.style.opacity = 0; }, 2600); guardar('prumo-dica-pinca', '1'); }
+  }
+  function larguraBase() { return ($('#paginas').clientWidth || window.innerWidth) - 24; }
+  function ajustarTamanho() {
+    const L = larguraBase();
+    for (const p of paginas) {
+      const e = (L * zoom) / p.v1.width;
+      p.c.style.width = Math.floor(p.v1.width * e) + 'px'; p.c.style.height = Math.floor(p.v1.height * e) + 'px';
     }
   }
-  $('#z-mais').addEventListener('click', () => { if (pdfAtual && zoom < 4) { zoom *= 1.6; desenharPaginas(); } });
-  $('#z-menos').addEventListener('click', () => { if (pdfAtual && zoom > 1) { zoom = Math.max(1, zoom / 1.6); desenharPaginas(); } });
-  $('#viewer-voltar').addEventListener('click', () => { pdfAtual = null; $('#paginas').innerHTML = ''; ir(voltaViewer); });
+  async function nitidez() {
+    const vez = ++vezRender, L = larguraBase(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (const p of paginas) {
+      if (vez !== vezRender || !pdfAtual) return;
+      const e = (L * zoom) / p.v1.width;
+      const escala = Math.min(e * dpr, 4096 / Math.max(p.v1.width, p.v1.height));
+      const vp = p.pg.getViewport({ scale: escala });
+      const novo = document.createElement('canvas');
+      novo.width = Math.floor(vp.width); novo.height = Math.floor(vp.height);
+      await p.pg.render({ canvasContext: novo.getContext('2d'), viewport: vp }).promise;
+      if (vez !== vezRender) return;
+      novo.style.width = p.c.style.width; novo.style.height = p.c.style.height;
+      p.c.replaceWith(novo); p.c = novo;
+    }
+  }
+  // muda o zoom mantendo o ponto (x,y da tela) no mesmo lugar
+  function aplicarZoom(novoZoom, x, y) {
+    const box = $('#paginas'), r = box.getBoundingClientRect();
+    novoZoom = Math.max(1, Math.min(ZMAX, novoZoom));
+    const k = novoZoom / zoom, cx = box.scrollLeft + (x - r.left), cy = box.scrollTop + (y - r.top);
+    zoom = novoZoom; ajustarTamanho();
+    box.scrollLeft = cx * k - (x - r.left); box.scrollTop = cy * k - (y - r.top);
+    nitidez();
+  }
+  // gesto de pinça + toque duplo
+  (() => {
+    const box = $('#paginas');
+    let ini = null, toqueAnt = 0;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const meio = (t) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+    box.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2 && pdfAtual) {
+        const r = box.getBoundingClientRect(), [mx, my] = meio(e.touches);
+        ini = { d: dist(e.touches), mx, my, s: 1 };
+        $('#folhas').style.transformOrigin = `${box.scrollLeft + mx - r.left}px ${box.scrollTop + my - r.top}px`;
+      }
+    }, { passive: true });
+    box.addEventListener('touchmove', (e) => {
+      if (!ini || e.touches.length !== 2) return;
+      e.preventDefault();
+      let s = dist(e.touches) / ini.d;
+      s = Math.max(1 / zoom, Math.min(ZMAX / zoom, s));
+      ini.s = s; $('#folhas').style.transform = `scale(${s})`;
+    }, { passive: false });
+    const fim = (e) => {
+      if (ini && e.touches.length < 2) {
+        const { s, mx, my } = ini; ini = null;
+        $('#folhas').style.transform = ''; $('#folhas').style.transformOrigin = '0 0';
+        if (Math.abs(s - 1) > 0.02) aplicarZoom(zoom * s, mx, my);
+        return;
+      }
+      if (e.changedTouches.length === 1 && e.touches.length === 0 && pdfAtual) {
+        const agora = Date.now(), t = e.changedTouches[0];
+        if (agora - toqueAnt < 300) { aplicarZoom(zoom > 1.2 ? 1 : 2.5, t.clientX, t.clientY); toqueAnt = 0; }
+        else toqueAnt = agora;
+      }
+    };
+    box.addEventListener('touchend', fim); box.addEventListener('touchcancel', fim);
+  })();
+  // trava o zoom da página inteira (iPhone ignora o user-scalable)
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.target.closest('#paginas')) e.preventDefault(); }, { passive: false });
+  $('#viewer-voltar').addEventListener('click', () => { pdfAtual = null; pdfBaixar = null; vezRender++; zoom = 1; $('#paginas').innerHTML = ''; ir(voltaViewer); });
 
   // ---------- busca manual ----------
   function buscar(q) {
