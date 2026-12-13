@@ -892,17 +892,18 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     }
   }
   // páginas: tamanho na tela (CSS) muda na hora; a nitidez é refeita logo depois
-  let paginas = [], vezRender = 0;
-  const ZMAX = 6;
+  let paginas = [], vezRender = 0, vezDetalhe = 0, tarefasDetalhe = [];
+  const ZMAX = 16, LIM_BASE = 4096;
   async function desenharPaginas() {
     const box = $('#paginas');
     box.innerHTML = '<div id="folhas"></div>';
     paginas = [];
     for (let n = 1; n <= pdfAtual.numPages; n++) {
       const pg = await pdfAtual.getPage(n);
-      const c = document.createElement('canvas');
-      $('#folhas').appendChild(c);
-      paginas.push({ pg, v1: pg.getViewport({ scale: 1 }), c });
+      const w = document.createElement('div'); w.style.position = 'relative'; w.style.flex = 'none';
+      const c = document.createElement('canvas'); c.style.position = 'absolute'; c.style.left = c.style.top = '0';
+      w.appendChild(c); $('#folhas').appendChild(w);
+      paginas.push({ pg, v1: pg.getViewport({ scale: 1 }), c, w, esc: 0, det: null });
     }
     ajustarTamanho(); await nitidez();
     const d = $('#dica-pinca');
@@ -912,25 +913,60 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   function ajustarTamanho() {
     const L = larguraBase();
     for (const p of paginas) {
-      const e = (L * zoom) / p.v1.width;
-      p.c.style.width = Math.floor(p.v1.width * e) + 'px'; p.c.style.height = Math.floor(p.v1.height * e) + 'px';
+      const e = (L * zoom) / p.v1.width, W = Math.floor(p.v1.width * e) + 'px', H = Math.floor(p.v1.height * e) + 'px';
+      p.w.style.width = p.c.style.width = W; p.w.style.height = p.c.style.height = H;
+      if (p.det) { p.det.remove(); p.det = null; }   // o detalhe antigo não vale mais
     }
   }
+  // imagem inteira da prancha (resolução limitada para não estourar a memória do celular)
   async function nitidez() {
     const vez = ++vezRender, L = larguraBase(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     for (const p of paginas) {
       if (vez !== vezRender || !pdfAtual) return;
       const e = (L * zoom) / p.v1.width;
-      const escala = Math.min(e * dpr, 4096 / Math.max(p.v1.width, p.v1.height));
-      const vp = p.pg.getViewport({ scale: escala });
-      const novo = document.createElement('canvas');
-      novo.width = Math.floor(vp.width); novo.height = Math.floor(vp.height);
-      await p.pg.render({ canvasContext: novo.getContext('2d'), viewport: vp }).promise;
-      if (vez !== vezRender) return;
-      novo.style.width = p.c.style.width; novo.style.height = p.c.style.height;
-      p.c.replaceWith(novo); p.c = novo;
+      const escala = Math.min(e * dpr, LIM_BASE / Math.max(p.v1.width, p.v1.height));
+      if (Math.abs(escala - p.esc) > 0.01) {
+        const vp = p.pg.getViewport({ scale: escala });
+        const novo = document.createElement('canvas');
+        novo.width = Math.floor(vp.width); novo.height = Math.floor(vp.height);
+        await p.pg.render({ canvasContext: novo.getContext('2d'), viewport: vp }).promise;
+        if (vez !== vezRender) return;
+        novo.style.cssText = p.c.style.cssText;
+        p.c.replaceWith(novo); p.c = novo; p.esc = escala;
+      }
+    }
+    detalhe();
+  }
+  // zoom alto: redesenha só o pedaço visível na resolução máxima
+  function detalhe() {
+    const vez = ++vezDetalhe;
+    for (const t of tarefasDetalhe) { try { t.cancel(); } catch (e) {} }
+    tarefasDetalhe = [];
+    if (!pdfAtual) return;
+    const box = $('#paginas'), rb = box.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), L = larguraBase();
+    for (const p of paginas) {
+      const e = (L * zoom) / p.v1.width;
+      if (e * dpr <= p.esc * 1.05) { if (p.det) { p.det.remove(); p.det = null; } continue; }  // a imagem inteira já basta
+      const rp = p.w.getBoundingClientRect();
+      const x0 = Math.max(rb.left, rp.left), y0 = Math.max(rb.top, rp.top), x1 = Math.min(rb.right, rp.right), y1 = Math.min(rb.bottom, rp.bottom);
+      if (x1 - x0 < 2 || y1 - y0 < 2) { if (p.det) { p.det.remove(); p.det = null; } continue; }
+      const lx = Math.floor(x0 - rp.left), ly = Math.floor(y0 - rp.top), lw = Math.ceil(x1 - x0), lh = Math.ceil(y1 - y0);
+      const vp = p.pg.getViewport({ scale: e * dpr, offsetX: -lx * dpr, offsetY: -ly * dpr });
+      const c = document.createElement('canvas');
+      c.width = Math.round(lw * dpr); c.height = Math.round(lh * dpr);
+      c.style.cssText = `position:absolute;left:${lx}px;top:${ly}px;width:${lw}px;height:${lh}px;pointer-events:none`;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      const t = p.pg.render({ canvasContext: ctx, viewport: vp });
+      tarefasDetalhe.push(t);
+      t.promise.then(() => {
+        if (vez !== vezDetalhe) return;
+        if (p.det) p.det.remove();
+        p.w.appendChild(c); p.det = c;
+      }).catch(() => {});
     }
   }
+  let tDet = null;
+  $('#paginas').addEventListener('scroll', () => { clearTimeout(tDet); tDet = setTimeout(detalhe, 160); }, { passive: true });
   // muda o zoom mantendo o ponto (x,y da tela) no mesmo lugar
   function aplicarZoom(novoZoom, x, y) {
     const box = $('#paginas'), r = box.getBoundingClientRect();
@@ -978,7 +1014,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   // trava o zoom da página inteira (iPhone ignora o user-scalable)
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.target.closest('#paginas')) e.preventDefault(); }, { passive: false });
-  $('#viewer-voltar').addEventListener('click', () => { pdfAtual = null; pdfBaixar = null; vezRender++; zoom = 1; $('#paginas').innerHTML = ''; ir(voltaViewer); });
+  $('#viewer-voltar').addEventListener('click', () => { pdfAtual = null; pdfBaixar = null; vezRender++; vezDetalhe++; zoom = 1; $('#paginas').innerHTML = ''; ir(voltaViewer); });
 
   // ---------- busca manual ----------
   function buscar(q) {
