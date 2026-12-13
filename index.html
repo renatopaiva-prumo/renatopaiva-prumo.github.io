@@ -21,7 +21,7 @@
 html,body{margin:0;height:100%;background:var(--areia);color:var(--tinta);font-family:Inter,system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
-.tela{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px);max-width:520px;margin:0 auto;animation:entra .25s ease-out}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px);max-width:520px;margin:0 auto;animation:entra .25s ease-out}
 .tela.on{display:flex}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .btn{height:54px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;font:700 16px 'Space Grotesk',sans-serif;width:100%;text-decoration:none}
@@ -99,7 +99,7 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 /* visualizador */
 #viewer{padding:0;background:#3A302A;color:var(--areia);max-width:none}
 #viewer .topo{background:#241B16;padding:calc(env(safe-area-inset-top) + 14px) 14px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
-html,body{touch-action:manipulation}
+html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
 #paginas{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;position:relative}
 #folhas{padding:12px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;transform-origin:0 0;width:max-content;min-width:100%;box-sizing:border-box}
 .dica-pinca{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:rgba(36,27,22,.9);color:#F3EDE4;font:500 13px Inter,sans-serif;padding:10px 16px;border-radius:999px;pointer-events:none;transition:opacity .6s;z-index:3}
