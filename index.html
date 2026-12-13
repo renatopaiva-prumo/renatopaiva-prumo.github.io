@@ -96,6 +96,13 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 .item .cod{display:block;font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.2px}
 .item .st{display:block;font-size:12px;margin-top:4px;font-weight:600}
 .item .abrir{width:40px;height:40px;border-radius:12px;background:#F3E6DD;display:flex;align-items:center;justify-content:center;flex:none}
+/* início */
+.bloco{height:132px}
+.dia{flex:1;text-align:center;padding:8px 0;border-radius:12px}
+.dia.alerta{background:#FFF1E6}
+.chip-st{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px}
+.nov-linha{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:0;margin-top:9px}
+.home-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--borda);border-radius:999px;padding:9px 14px;font:700 13px 'Space Grotesk',sans-serif;white-space:nowrap;color:var(--tinta)}
 /* minhas listas */
 .item .estrela{width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;margin-left:-6px}
 .ml-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;margin-top:8px}
@@ -142,11 +149,12 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     </div>
     <span style="font-size:12px;font-weight:600;background:var(--tinta);color:var(--areia);padding:6px 10px;border-radius:999px">SPO06 · Osasco</span>
   </div>
-  <div style="margin-top:36px">
-    <p id="saudacao" style="margin:0;font-size:15px;color:var(--sub)">Olá</p>
-    <h1 style="margin:4px 0 0;font-size:30px;line-height:1.15">O que você precisa agora?</h1>
+  <div style="margin-top:22px">
+    <p id="data-hoje" style="margin:0;font-size:14px;color:var(--sub)"></p>
+    <h1 id="saudacao" style="margin:2px 0 0;font-size:28px;line-height:1.15">Olá</h1>
   </div>
-  <div class="grade">
+  <div class="card" id="clima" style="margin-top:14px;padding:12px 12px 10px;display:none"></div>
+  <div class="grade" style="margin-top:14px">
     <button class="bloco ativo" id="b-leitor">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="9" width="10" height="6" rx="1"/></svg>
       <div><div class="nome">Leitor de Carimbo</div><div class="sub">Toque para ler</div></div>
@@ -164,10 +172,11 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
       <div><div class="nome">RDO</div><div class="sub">Diário de obra</div></div>
     </button>
   </div>
-  <div class="card" style="margin-top:16px;display:flex;align-items:center;gap:12px">
-    <span id="ponto" style="width:10px;height:10px;border-radius:50%;background:#B8AA9E;flex:none"></span>
-    <div style="font-size:13px;line-height:1.35"><div style="font-weight:600">Lista de projetos</div><div id="info-lista" style="color:var(--sub)">carregando…</div></div>
+  <div class="card" id="novidades" style="margin-top:14px;padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:10px"><span id="ponto" style="width:10px;height:10px;border-radius:50%;background:#B8AA9E;flex:none"></span><div id="info-lista" style="font-size:13px;color:var(--sub)">carregando a lista de projetos…</div></div>
   </div>
+  <div class="card" id="aviso-coord" style="margin-top:12px;padding:14px 16px;border-left:4px solid var(--terra);display:none"></div>
+  <div id="home-listas" style="margin-top:16px;display:none"></div>
   <div class="rodape" style="margin-top:auto;padding-top:24px">Prumo · por Renato Paiva</div>
 </section>
 
@@ -247,6 +256,14 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   </div>
 </section>
 
+<div id="folha-nome" class="folha" role="dialog" aria-label="Seu nome" style="position:fixed;inset:0;z-index:20;display:none;background:rgba(42,33,28,.45);align-items:flex-end;justify-content:center"><div class="painel" style="background:var(--areia);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 18px);animation:sobe .2s ease-out">
+  <div class="gro" style="font-weight:700;font-size:22px">Como você quer ser chamado?</div>
+  <div style="font-size:14px;color:var(--sub);margin-top:6px;line-height:1.4">Só para a saudação. Fica guardado apenas neste celular.</div>
+  <input id="nome-in" type="text" autocomplete="given-name" maxlength="24" placeholder="Seu nome" style="margin-top:16px;width:100%;box-sizing:border-box;height:52px;border-radius:14px;border:2px solid var(--terra);background:#fff;padding:0 16px;font:16px Inter,sans-serif;color:var(--tinta)">
+  <button class="btn terra" id="nome-ok" style="margin-top:14px">Salvar</button>
+  <button id="nome-nao" style="display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font:600 14px Inter,sans-serif">Agora não</button>
+</div></div>
+
 <div id="folha-estrela" role="dialog" aria-label="Guardar nas minhas listas"><div class="painel">
   <div style="width:40px;height:4px;border-radius:4px;background:#D6C7B6;margin:0 auto 14px"></div>
   <div class="rot">GUARDAR EM</div>
@@ -312,6 +329,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   // ---------- navegação ----------
   function ir(id) {
     document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('on', t.id === id));
+    if (id === 'inicio' && typeof desenharInicio === 'function') desenharInicio();
     if (id === 'camera') abrirCamera(); else fecharCamera();
     window.scrollTo(0, 0);
   }
@@ -327,10 +345,8 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   // ---------- abertura e início ----------
-  const h = new Date().getHours();
-  $('#saudacao').textContent = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
   const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => ir('inicio'), reduz ? 600 : 2900);
+  setTimeout(() => { ir('inicio'); if (!ler('prumo-nome') && !ler('prumo-nome-pulou')) setTimeout(abrirNome, 500); }, reduz ? 600 : 2900);
 
   document.querySelectorAll('.em-breve').forEach((b) => b.addEventListener('click', () => aviso('Esse módulo está chegando')));
   $('#b-leitor').addEventListener('click', () => ir(ler('prumo-tutorial') ? 'camera' : 'tutorial'));
@@ -342,9 +358,139 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   $('#b-lista').addEventListener('click', () => { listaAberta = null; $('#lq').value = ''; abaAtual = lerListas().length ? ESTRELA : 'Arquitetura'; abrirLista(); });
   fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     DATA = d; PREP = M.prepare(d.itens);
-    $('#info-lista').textContent = `Atualizada ${d.atualizado} · ${d.itens.length} pranchas`;
-    $('#ponto').style.background = '#1E7B45';
-  }).catch(() => { $('#info-lista').textContent = 'Sem conexão – não foi possível carregar'; $('#ponto').style.background = '#B42318'; });
+    desenharInicio();
+  }).catch(() => { $('#info-lista').textContent = 'Sem conexão – não foi possível carregar a lista'; $('#ponto').style.background = '#B42318'; });
+  fetch('aviso.json', { cache: 'no-cache' }).then((r) => r.json()).then((a) => { AVISO = a; desenharInicio(); }).catch(() => {});
+
+
+  // ---------- início: saudação, tempo, novidades, aviso, listas ----------
+  let AVISO = null;
+  const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  function desenharInicio() {
+    const agora = new Date(), hh = agora.getHours();
+    $('#data-hoje').textContent = `${DIAS[agora.getDay()]}, ${agora.getDate()} de ${MESES[agora.getMonth()]}`;
+    const nome = ler('prumo-nome');
+    $('#saudacao').textContent = (hh < 12 ? 'Bom dia' : hh < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? `, ${nome}` : '');
+    desenharNovidades(); desenharAviso(); desenharHomeListas();
+  }
+  // nome (só neste celular)
+  function abrirNome() { $('#nome-in').value = ler('prumo-nome') || ''; $('#folha-nome').style.display = 'flex'; setTimeout(() => $('#nome-in').focus(), 200); }
+  function fecharNome() { $('#folha-nome').style.display = 'none'; desenharInicio(); }
+  $('#nome-ok').addEventListener('click', () => {
+    const n = $('#nome-in').value.trim().replace(/\s+/g, ' ');
+    if (n) guardar('prumo-nome', n.charAt(0).toUpperCase() + n.slice(1)); else { try { localStorage.removeItem('prumo-nome'); } catch (e) {} }
+    fecharNome();
+  });
+  $('#nome-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#nome-ok').click(); });
+  $('#nome-nao').addEventListener('click', () => { guardar('prumo-nome-pulou', '1'); fecharNome(); });
+  $('#saudacao').addEventListener('click', abrirNome);
+
+  // previsão do tempo (Open-Meteo, sem chave) – coordenadas da obra em Osasco
+  const OBRA = { lat: -23.528, lon: -46.792 };
+  const IC = {
+    sol: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#F5B13D"/><g stroke="#F5B13D" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',
+    solnuv: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#F5B13D"/><path d="M9 19h9a3.5 3.5 0 0 0 .4-6.97A5 5 0 0 0 8.6 13 3 3 0 0 0 9 19z" fill="#E3DBD1"/></svg>',
+    nuvem: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11 3.5 3.5 0 0 0 7 18z" fill="#CFC6BC"/></svg>',
+    chuva: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 8 3.5 3.5 0 0 0 7 15z" fill="#9FB3C8"/><g stroke="#3B82C4" stroke-width="2" stroke-linecap="round"><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></g></svg>',
+    raio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 7 3.5 3.5 0 0 0 7 14z" fill="#8A9AAD"/><path d="M12.5 14l-2.5 4h3l-2 4" stroke="#F5B13D" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  const icone = (c) => (c <= 1 ? IC.sol : c === 2 ? IC.solnuv : c <= 48 ? IC.nuvem : c >= 95 ? IC.raio : (c >= 51 && c <= 67) || (c >= 80 && c <= 86) ? IC.chuva : IC.nuvem);
+  const descr = (c) => (c <= 1 ? 'céu limpo' : c === 2 ? 'parcialmente nublado' : c === 3 ? 'nublado' : c <= 48 ? 'neblina' : c >= 95 ? 'trovoadas' : c >= 51 ? 'chuva' : 'nublado');
+  const DIA3 = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  function desenharClima(w, quando) {
+    const d = w.daily, hr = w.hourly, agora = new Date(), hoje = d.time[0];
+    // período do dia com mais chance de chuva
+    const periodo = (dia) => {
+      let best = -1, hora = 12;
+      hr.time.forEach((t, i) => { if (t.startsWith(dia) && hr.precipitation_probability[i] > best) { best = hr.precipitation_probability[i]; hora = +t.slice(11, 13); } });
+      return hora < 12 ? 'de manhã' : hora < 18 ? 'à tarde' : 'à noite';
+    };
+    // linha de agora: próxima hora de chuva provável hoje
+    let prox = null;
+    hr.time.forEach((t, i) => { if (t.startsWith(hoje) && +t.slice(11, 13) >= agora.getHours() && hr.precipitation_probability[i] >= 30 && !prox) prox = [hr.precipitation_probability[i], t.slice(11, 13)]; });
+    const linhaAgora = prox ? `chuva ${prox[0]}% às ${+prox[1]}h` : 'sem chuva prevista hoje';
+    // alerta: primeiro dia com chuva forte provável
+    let alerta = '', iAl = -1;
+    for (let i = 0; i < d.time.length; i++) {
+      if (d.precipitation_probability_max[i] >= 70 && d.precipitation_sum[i] >= 10) { iAl = i; break; }
+    }
+    if (iAl >= 0) {
+      const nomeDia = iAl === 0 ? 'Hoje' : iAl === 1 ? 'Amanhã' : DIAS[new Date(d.time[iAl] + 'T12:00').getDay()];
+      const forte = d.precipitation_sum[iAl] >= 20 || d.weather_code[iAl] >= 95;
+      alerta = `⚠ ${nomeDia}: chuva${forte ? ' forte' : ''} ${periodo(d.time[iAl])} (~${Math.round(d.precipitation_sum[iAl])} mm) · atenção a concretagem e impermeabilização`;
+    }
+    const dias = d.time.map((t, i) => {
+      const dt = new Date(t + 'T12:00'), al = i === iAl, p = d.precipitation_probability_max[i];
+      return `<div class="dia${al ? ' alerta' : ''}"><div style="font-size:11px;font-weight:600;color:${al ? '#C2410C' : 'var(--sub)'}">${i === 0 ? 'Hoje' : DIA3[dt.getDay()]}</div>
+        <div style="width:26px;height:26px;margin:4px auto 0">${icone(d.weather_code[i])}</div>
+        <div class="gro" style="font-weight:700;font-size:13px;margin-top:2px">${Math.round(d.temperature_2m_max[i])}°</div>
+        <div style="font-size:11px;color:var(--sub)">${Math.round(d.temperature_2m_min[i])}°</div>
+        <div style="font-size:10px;font-weight:600;color:#2F6FA8;margin-top:3px;height:12px">${p >= 10 ? p + '%' : ''}</div></div>`;
+    }).join('');
+    const box = $('#clima');
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:0 2px">
+        <div style="width:34px;height:34px;flex:none">${icone(w.current.weather_code)}</div>
+        <div style="flex:1;min-width:0"><span class="gro" style="font-weight:700;font-size:22px">${Math.round(w.current.temperature_2m)}°</span> <span style="font-size:12px;color:var(--sub)">${descr(w.current.weather_code)} · ${linhaAgora}</span></div>
+      </div>
+      <div style="display:flex;gap:2px;margin-top:6px">${dias}</div>
+      ${alerta ? `<div style="margin-top:6px;font-size:12.5px;font-weight:600;color:#C2410C;background:#FFF1E6;border-radius:10px;padding:8px 10px;line-height:1.35">${esc(alerta)}</div>` : ''}
+      <div style="font-size:10px;color:#A29384;margin-top:6px;text-align:right">Previsão para a obra · Osasco · ${esc(quando)}</div>`;
+    box.style.display = 'block';
+  }
+  function carregarClima() {
+    try { const c = JSON.parse(ler('prumo-clima') || 'null'); if (c && c.w.daily.time[0] === new Date().toLocaleDateString('sv-SE')) desenharClima(c.w, 'atualizada ' + c.hora); } catch (e) {}
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${OBRA.lat}&longitude=${OBRA.lon}&current=temperature_2m,weather_code&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=7`;
+    fetch(url).then((r) => r.json()).then((w) => {
+      if (!w.daily) return;
+      const hora = new Date().toTimeString().slice(0, 5);
+      guardar('prumo-clima', JSON.stringify({ w, hora }));
+      desenharClima(w, 'atualizada ' + hora);
+    }).catch(() => {});
+  }
+  carregarClima();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { carregarClima(); desenharInicio(); } });
+
+  // novidades de projeto: o que mudou na última atualização do Forma
+  const dataBR = (t) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  function novidadesItens() {
+    if (!DATA) return [];
+    const its = DATA.itens.filter((it) => !/MEMORIAL|MEMÓRIA DE C|ANÁLISE ESTRUTURAL/i.test(it.t) && dataBR(it.dt) && !it.d.startsWith('Terceiros'));
+    const max = Math.max(...its.map((it) => dataBR(it.dt).getTime()));
+    return its.filter((it) => dataBR(it.dt).getTime() === max);
+  }
+  function rotuloDia(it) {
+    const d = dataBR(it.dt), h = new Date(); h.setHours(0, 0, 0, 0);
+    const dif = Math.round((h - d) / 864e5);
+    return dif === 0 ? 'HOJE' : dif === 1 ? 'ONTEM' : it.dt.slice(0, 5);
+  }
+  function desenharNovidades() {
+    if (!DATA) return;
+    const its = novidadesItens(), box = $('#novidades');
+    if (!its.length) { box.innerHTML = `<div style="font-size:13px;color:var(--sub)">Lista atualizada ${esc(DATA.atualizado)}</div>`; return; }
+    const grupo = (it) => corDe(it)[1]; const lib = its.filter((it) => grupo(it) === '#1E7B45'), rej = its.filter((it) => grupo(it) === '#B42318'), rev = its.filter((it) => grupo(it) === '#A15C00');
+    const ordem = [...lib, ...rej, ...rev].slice(0, 3);
+    const chip = (n, txt, c, bg) => (n ? `<span class="chip-st" style="color:${c};background:${bg}">${n} ${txt}${n > 1 ? (txt.endsWith('ão') ? '' : 's') : ''}</span>` : '');
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="rot">NOVIDADES DE PROJETO · ${rotuloDia(its[0])}</span><button id="nov-todas" style="border:0;background:none;padding:0;font:600 12px Inter,sans-serif;color:var(--terra)">Ver todas ›</button></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${chip(lib.length, 'liberada', '#1E7B45', '#E7F4EC')}${chip(rej.length, 'rejeitada', '#B42318', '#FDECEA')}${rev.length ? `<span class="chip-st" style="color:#A15C00;background:#FFF3DF">${rev.length} em revisão</span>` : ''}</div>
+      ${ordem.map((it, i) => { const [cor] = corDe(it); return `<button class="nov-linha" data-nov="${i}"><span style="width:4px;height:34px;border-radius:4px;background:${cor};flex:none"></span><span style="flex:1;min-width:0"><span class="gro" style="display:block;font-weight:700;font-size:13px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.t)}</span><span style="display:block;font-size:11px;color:var(--sub)">${esc(it.s)} · ${esc(textoStatus(it))}</span></span></button>`; }).join('')}
+      <div style="font-size:10px;color:#A29384;margin-top:8px;text-align:right">Lista atualizada ${esc(DATA.atualizado)}</div>`;
+    box.querySelectorAll('[data-nov]').forEach((b) => b.addEventListener('click', () => { const it = ordem[+b.dataset.nov]; voltaPadrao = 'inicio'; if (PDFS[it.c]) abrirPdf(it, 'inicio'); else mostrar(it, it.r, false); }));
+    $('#nov-todas').onclick = () => { abaAtual = NOVIDADES; listaAberta = null; $('#lq').value = ''; abrirLista(); };
+  }
+  function desenharAviso() {
+    const box = $('#aviso-coord');
+    if (!AVISO || !AVISO.texto) { box.style.display = 'none'; return; }
+    box.innerHTML = `<div class="rot">AVISO DA COORDENAÇÃO</div><div style="font-size:14px;line-height:1.4;margin-top:6px">${esc(AVISO.texto)}</div>${AVISO.data ? `<div style="font-size:11px;color:var(--sub);margin-top:6px">${esc(AVISO.autor || 'Coordenação')} · ${esc(AVISO.data)}</div>` : ''}`;
+    box.style.display = 'block';
+  }
+  function desenharHomeListas() {
+    const box = $('#home-listas'), listas = lerListas(), mapa = DATA ? porCodigo() : {};
+    if (!listas.length) { box.style.display = 'none'; return; }
+    box.innerHTML = `<div class="rot">MINHAS LISTAS</div><div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none">${listas.map((l) => `<button class="home-chip" data-hl="${l.id}"><span style="color:var(--terra)">★</span>${esc(l.nome)} <span style="color:var(--sub);font-weight:500">${l.cods.filter((c) => mapa[c]).length}</span></button>`).join('')}</div>`;
+    box.style.display = 'block';
+    box.querySelectorAll('[data-hl]').forEach((b) => b.addEventListener('click', () => { abaAtual = ESTRELA; listaAberta = b.dataset.hl; $('#lq').value = ''; abrirLista(); }));
+  }
 
   // ---------- câmera ----------
   async function abrirCamera() {
@@ -567,7 +713,8 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   }
 
   // ---------- lista de projetos ----------
-  const ESTRELA = '★ Minhas listas';
+  const ESTRELA = '★ Minhas listas', NOVIDADES = 'novidades';
+  let voltaPadrao = 'lista';
   const ABAS = [ESTRELA, 'Arquitetura', 'Civil', 'Diesel', 'Elétrica', 'Fibra', 'Estrutura Metálica', 'Terceiros'];
   let abaAtual = 'Arquitetura';
   const disc = (it) => it.d.startsWith('Terceiros') ? 'Terceiros' : it.d.split(' · ')[0];
@@ -618,6 +765,11 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   function desenharLista() {
     const q = $('#lq').value.trim().toUpperCase(), qc = M.canon(q);
     if (!q && abaAtual === ESTRELA) { desenharMinhas(); return; }
+    if (!q && abaAtual === NOVIDADES) {
+      const its = ordenar(novidadesItens());
+      $('#lista-resumo').innerHTML = its.length ? `Atualizadas em ${esc(its[0].dt)} · ${its.length} prancha${its.length > 1 ? 's' : ''}` : 'Nenhuma novidade.';
+      cartoes(its, $('#lista-itens')); return;
+    }
     let itens = validos();
     itens = q ? itens.filter((it) => it.t.toUpperCase().includes(q) || (qc.length >= 3 && M.canon(it.s).includes(qc)))
               : itens.filter((it) => disc(it) === abaAtual);
