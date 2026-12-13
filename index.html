@@ -90,12 +90,28 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 .abas::-webkit-scrollbar{display:none}
 .aba{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--borda);background:#fff;font:600 13px Inter,sans-serif}
 .aba.on{background:var(--terra);border-color:var(--terra);color:#fff}
-.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:12px 14px;margin-top:8px}
+.item{box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:12px 14px;margin-top:8px}
 .item .faixinha{width:4px;align-self:stretch;border-radius:4px;flex:none}
 .item .tit{display:block;font:700 15px/1.25 'Space Grotesk',sans-serif;text-transform:uppercase}
 .item .cod{display:block;font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.2px}
 .item .st{display:block;font-size:12px;margin-top:4px;font-weight:600}
 .item .abrir{width:40px;height:40px;border-radius:12px;background:#F3E6DD;display:flex;align-items:center;justify-content:center;flex:none}
+/* minhas listas */
+.item .estrela{width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;margin-left:-6px}
+.ml-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;margin-top:8px}
+.ml-nova{width:100%;margin-top:10px;height:56px;border-radius:16px;border:1.5px dashed #D6C7B6;background:transparent;font:700 15px 'Space Grotesk',sans-serif;color:var(--terra)}
+.badge-nova{display:inline-block;font:700 10px Inter,sans-serif;color:#fff;background:var(--terra);padding:3px 7px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.sug-grupo{margin-top:18px;font:700 12px Inter,sans-serif;color:var(--sub);letter-spacing:.3px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.sug-grupo button{border:0;background:none;color:var(--terra);font:600 12px Inter,sans-serif;text-transform:none;letter-spacing:0;padding:6px 0}
+.sug{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:11px 12px;margin-top:6px}
+.sug .caixa{width:24px;height:24px;border-radius:7px;border:2px solid #CDBDAA;flex:none;display:flex;align-items:center;justify-content:center}
+.sug.on{border-color:#E9B999;background:#FFF8F3}.sug.on .caixa{background:var(--terra);border-color:var(--terra)}
+.sug .t1{display:block;font:700 13.5px/1.25 'Space Grotesk',sans-serif;text-transform:uppercase}
+.sug .t2{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+#folha-estrela{position:fixed;inset:0;z-index:20;display:none;background:rgba(42,33,28,.45);align-items:flex-end;justify-content:center}
+#folha-estrela.on{display:flex}
+#folha-estrela .painel{background:var(--areia);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 18px);max-height:75vh;overflow-y:auto;animation:sobe .2s ease-out}
+@keyframes sobe{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
 /* visualizador */
 #viewer{padding:0;background:#3A302A;color:var(--areia);max-width:none}
 #viewer .topo{background:#241B16;padding:calc(env(safe-area-inset-top) + 14px) 14px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
@@ -215,6 +231,31 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   <div id="lista-itens" style="padding-bottom:20px"></div>
 </section>
 
+<!-- EDITAR LISTA -->
+<section id="editar" class="tela" aria-label="Minha lista">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="redondo" id="ed-voltar" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="ed-titulo" style="margin:0;font-size:24px;line-height:1.1">Nova lista</h1>
+  </div>
+  <label for="ed-nome" class="rot" style="margin-top:22px">NOME DA LISTA</label>
+  <input id="ed-nome" type="text" autocomplete="off" placeholder="Ex.: Base dos geradores" style="margin-top:8px;height:52px;border-radius:14px;border:2px solid var(--terra);background:#fff;padding:0 16px;font:16px Inter,sans-serif;color:var(--tinta)">
+  <div id="ed-dica" style="margin-top:8px;font-size:13px;color:var(--sub);line-height:1.4">Digite o nome e o Prumo sugere as pranchas de todas as disciplinas. Marque o que você quer.</div>
+  <div id="ed-sug" style="padding-bottom:12px"></div>
+  <div style="position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom) + 20px));margin:auto -20px calc(-1 * (env(safe-area-inset-bottom) + 20px));padding:12px 20px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(243,237,228,0),var(--areia) 22%)">
+    <button class="btn terra" id="ed-salvar">Salvar lista</button>
+    <button id="ed-excluir" style="display:none;margin:12px auto 0;border:0;background:none;color:var(--verm);font:600 14px Inter,sans-serif">Excluir lista</button>
+  </div>
+</section>
+
+<div id="folha-estrela" role="dialog" aria-label="Guardar nas minhas listas"><div class="painel">
+  <div style="width:40px;height:4px;border-radius:4px;background:#D6C7B6;margin:0 auto 14px"></div>
+  <div class="rot">GUARDAR EM</div>
+  <div id="fe-tit" class="gro" style="font-weight:700;font-size:16px;line-height:1.25;margin-top:4px;text-transform:uppercase"></div>
+  <div id="fe-listas" style="margin-top:10px"></div>
+  <button class="ml-nova" id="fe-nova">+ Nova lista com esta prancha</button>
+  <button class="btn escuro" id="fe-ok" style="margin-top:12px">Pronto</button>
+</div></div>
+
 <!-- SENHA DA EQUIPE -->
 <section id="senha" class="tela" aria-label="Senha da equipe">
   <button class="redondo" id="senha-voltar" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -298,7 +339,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   let PDFS = {}, COFRE = null;
   fetch('pdfs.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { PDFS = d; }).catch(() => {});
   fetch('cofre.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { COFRE = d; }).catch(() => {});
-  $('#b-lista').addEventListener('click', () => { abrirLista(); });
+  $('#b-lista').addEventListener('click', () => { listaAberta = null; $('#lq').value = ''; abaAtual = lerListas().length ? ESTRELA : 'Arquitetura'; abrirLista(); });
   fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     DATA = d; PREP = M.prepare(d.itens);
     $('#info-lista').textContent = `Atualizada ${d.atualizado} · ${d.itens.length} pranchas`;
@@ -526,7 +567,8 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   }
 
   // ---------- lista de projetos ----------
-  const ABAS = ['Arquitetura', 'Civil', 'Diesel', 'Elétrica', 'Fibra', 'Estrutura Metálica', 'Terceiros'];
+  const ESTRELA = '★ Minhas listas';
+  const ABAS = [ESTRELA, 'Arquitetura', 'Civil', 'Diesel', 'Elétrica', 'Fibra', 'Estrutura Metálica', 'Terceiros'];
   let abaAtual = 'Arquitetura';
   const disc = (it) => it.d.startsWith('Terceiros') ? 'Terceiros' : it.d.split(' · ')[0];
   function corDe(it) {
@@ -545,29 +587,216 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   function abrirLista() {
     $('#lista-atual').textContent = DATA.atualizado ? `Atualizada ${DATA.atualizado}` : '';
     $('#abas').innerHTML = ABAS.map((a) => `<button class="aba${a === abaAtual ? ' on' : ''}" role="tab" data-aba="${a}">${a}</button>`).join('');
-    document.querySelectorAll('#abas [data-aba]').forEach((b) => b.addEventListener('click', () => { abaAtual = b.dataset.aba; $('#lq').value = ''; abrirLista(); }));
+    document.querySelectorAll('#abas [data-aba]').forEach((b) => b.addEventListener('click', () => { abaAtual = b.dataset.aba; listaAberta = null; $('#lq').value = ''; abrirLista(); }));
     desenharLista();
     ir('lista');
   }
+  const ICONE_PDF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>';
+  const svgEstrela = (cheia) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${cheia ? '#C2410C' : 'none'}" stroke="${cheia ? '#C2410C' : '#B3A08D'}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+  const ORDEM = ['Arquitetura', 'Civil', 'Diesel', 'Elétrica', 'Fibra', 'Estrutura Metálica', 'Terceiros'];
+  const validos = () => DATA.itens.filter((it) => !/MEMORIAL|MEMÓRIA DE C|ANÁLISE ESTRUTURAL/i.test(it.t));
+  const porCodigo = () => { const m = {}; for (const it of DATA.itens) m[it.c] = it; return m; };
+  const ordenar = (a) => a.sort((x, y) => ORDEM.indexOf(disc(x)) - ORDEM.indexOf(disc(y)) || x.s.localeCompare(y.s));
+
+  // cartões de prancha (lista normal, busca e minhas listas)
+  function cartoes(itens, alvo) {
+    const fav = codigosFavoritos();
+    alvo.innerHTML = itens.map((it, i) => {
+      const [cor, corT] = corDe(it);
+      return `<div class="item" role="button" tabindex="0" data-li="${i}"><span class="faixinha" style="background:${cor}"></span>
+        <span style="flex:1;min-width:0"><span class="tit">${esc(it.t)}</span><span class="cod">${esc(it.s)}</span><span class="st" style="color:${corT}">${esc(textoStatus(it))}</span></span>
+        <button class="estrela" data-est="${i}" aria-label="Guardar nas minhas listas">${svgEstrela(fav.has(it.c))}</button>
+        ${PDFS[it.c] ? `<span class="abrir">${ICONE_PDF}</span>` : ''}</div>`;
+    }).join('') || '<p style="color:var(--sub);font-size:14px">Nenhuma prancha encontrada.</p>';
+    alvo.querySelectorAll('[data-li]').forEach((b) => b.addEventListener('click', (e) => {
+      const it = itens[Number(b.dataset.li)];
+      if (e.target.closest('.estrela')) { abrirEstrela(it); return; }
+      if (PDFS[it.c]) abrirPdf(it, 'lista'); else mostrar(it, it.r, false);
+    }));
+  }
+
   function desenharLista() {
     const q = $('#lq').value.trim().toUpperCase(), qc = M.canon(q);
-    let itens = DATA.itens.filter((it) => !/MEMORIAL|MEMÓRIA DE C|ANÁLISE ESTRUTURAL/i.test(it.t));
+    if (!q && abaAtual === ESTRELA) { desenharMinhas(); return; }
+    let itens = validos();
     itens = q ? itens.filter((it) => it.t.toUpperCase().includes(q) || (qc.length >= 3 && M.canon(it.s).includes(qc)))
               : itens.filter((it) => disc(it) === abaAtual);
     const lib = itens.filter((it) => PDFS[it.c]).length;
     $('#lista-resumo').innerHTML = q ? `${itens.length} encontradas em todas as disciplinas` : `${itens.length} pranchas · <span style="color:var(--verde);font-weight:600">${lib} para abrir</span>`;
-    const icone = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>';
-    $('#lista-itens').innerHTML = itens.map((it, i) => {
-      const [cor, corT] = corDe(it);
-      return `<button class="item" data-li="${i}"><span class="faixinha" style="background:${cor}"></span>
-        <span style="flex:1;min-width:0"><span class="tit">${esc(it.t)}</span><span class="cod">${esc(it.s)}</span><span class="st" style="color:${corT}">${esc(textoStatus(it))}</span></span>
-        ${PDFS[it.c] ? `<span class="abrir">${icone}</span>` : ''}</button>`;
-    }).join('') || '<p style="color:var(--sub);font-size:14px">Nenhuma prancha encontrada.</p>';
-    document.querySelectorAll('#lista-itens [data-li]').forEach((b) => b.addEventListener('click', () => {
-      const it = itens[Number(b.dataset.li)];
-      if (PDFS[it.c]) abrirPdf(it, 'lista'); else mostrar(it, it.r, false);
+    cartoes(itens, $('#lista-itens'));
+  }
+
+  // ---------- minhas listas (só neste celular) ----------
+  let listaAberta = null;
+  function lerListas() { try { return JSON.parse(ler('prumo-listas') || '[]'); } catch (e) { return []; } }
+  function gravarListas(l) { guardar('prumo-listas', JSON.stringify(l)); }
+  function codigosFavoritos() { const s = new Set(); for (const l of lerListas()) for (const c of l.cods) s.add(c); return s; }
+
+  const norm = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const VAZIAS = new Set(['DOS', 'DAS', 'DE', 'DA', 'DO', 'EM', 'NA', 'NO', 'NAS', 'NOS', 'PARA', 'COM', 'LISTA', 'MINHA', 'MEU', 'MINHAS', 'SPO06', 'OBRA', 'PROJETO', 'PROJETOS', 'PRANCHA', 'PRANCHAS']);
+  const raiz = (w) => (w.length > 5 && /ES$/.test(w) && !/[AEIOU]ES$/.test(w.slice(-3)) ? w.slice(0, -2) : (w.length > 4 && /S$/.test(w) ? w.slice(0, -1) : w));
+  let palavrasCache = null;
+  function palavrasDe(it) {
+    if (!palavrasCache) palavrasCache = new Map();
+    if (!palavrasCache.has(it.c)) palavrasCache.set(it.c, norm(it.t).split(/[^A-Z0-9]+/).filter(Boolean));
+    return palavrasCache.get(it.c);
+  }
+  function sugerir(nome) {
+    const tks = [...new Set(norm(nome).split(/[^A-Z0-9]+/).filter((w) => w.length >= 3 && !VAZIAS.has(w)).map(raiz))];
+    if (!tks.length) return [];
+    const base = validos(), N = base.length;
+    const tem = (it, t) => palavrasDe(it).some((w) => w.startsWith(t));
+    const df = Object.fromEntries(tks.map((t) => [t, base.filter((it) => tem(it, t)).length]));
+    const usados = tks.filter((t) => df[t] > 0);
+    if (!usados.length) return [];
+    const fortes = usados.filter((t) => df[t] <= N * 0.3);
+    let res;
+    if (fortes.length) {
+      res = base.map((it) => [it, fortes.filter((t) => tem(it, t)).length + usados.filter((t) => !fortes.includes(t) && tem(it, t)).length * 0.1])
+        .filter(([, sc]) => sc >= 1);
+    } else {
+      res = base.filter((it) => usados.every((t) => tem(it, t))).map((it) => [it, 1]);
+    }
+    return res.map(([it]) => it);
+  }
+  function novasSugeridas(l) {
+    const vistos = new Set(l.vistos || []), cods = new Set(l.cods);
+    return sugerir(l.nome).filter((it) => !vistos.has(it.c) && !cods.has(it.c));
+  }
+
+  function desenharMinhas() {
+    const listas = lerListas(), mapa = porCodigo(), box = $('#lista-itens');
+    if (listaAberta) {
+      const l = listas.find((x) => x.id === listaAberta);
+      if (!l) { listaAberta = null; desenharMinhas(); return; }
+      const itens = ordenar(l.cods.map((c) => mapa[c]).filter(Boolean));
+      const nov = novasSugeridas(l).length;
+      $('#lista-resumo').innerHTML = `<div style="display:flex;align-items:center;gap:10px">
+        <button id="ml-volta" style="border:0;background:none;padding:6px 0;color:var(--terra);font:600 13px Inter,sans-serif">‹ Minhas listas</button>
+        <button id="ml-editar" style="margin-left:auto;border:1px solid var(--borda);background:#fff;border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif;color:var(--tinta)">Editar${nov ? `<span class="badge-nova">${nov} nova${nov > 1 ? 's' : ''}</span>` : ''}</button></div>
+        <div class="gro" style="font-weight:700;font-size:20px;color:var(--tinta);margin-top:6px">${esc(l.nome)}</div>
+        <div style="margin-top:2px">${itens.length} prancha${itens.length === 1 ? '' : 's'} · <span style="color:var(--verde);font-weight:600">${itens.filter((it) => PDFS[it.c]).length} para abrir</span></div>`;
+      $('#ml-volta').onclick = () => { listaAberta = null; desenharMinhas(); };
+      $('#ml-editar').onclick = () => abrirEditor(l.id);
+      cartoes(itens, box);
+      if (!itens.length) box.innerHTML = '<p style="color:var(--sub);font-size:14px;line-height:1.45">Lista vazia. Toque em Editar para escolher as pranchas, ou na ☆ de qualquer prancha nas outras abas.</p>';
+      return;
+    }
+    $('#lista-resumo').innerHTML = listas.length ? `${listas.length} lista${listas.length > 1 ? 's' : ''} · só neste celular` : '';
+    box.innerHTML = (listas.length ? '' : `<div class="card" style="margin-top:4px;line-height:1.45;font-size:14px;color:#4A3E36">
+        <div class="gro" style="font-weight:700;font-size:16px;color:var(--tinta)">Monte a lista da sua frente de serviço</div>
+        <div style="margin-top:6px">Ex.: “Base dos geradores”. O Prumo sugere as pranchas de todas as disciplinas e você escolhe. Também dá para tocar na ☆ de qualquer prancha.</div></div>`)
+      + listas.map((l) => {
+        const n = l.cods.filter((c) => mapa[c]).length, nov = novasSugeridas(l).length;
+        return `<button class="ml-card" data-ml="${l.id}">
+          <span style="width:42px;height:42px;border-radius:13px;background:#F3E6DD;display:flex;align-items:center;justify-content:center;flex:none">${svgEstrela(true)}</span>
+          <span style="flex:1;min-width:0"><span class="tit" style="display:block;font:700 16px/1.2 'Space Grotesk',sans-serif">${esc(l.nome)}</span>
+          <span style="display:block;font-size:12px;color:var(--sub);margin-top:3px">${n} prancha${n === 1 ? '' : 's'}${nov ? `<span class="badge-nova">${nov} nova${nov > 1 ? 's' : ''} sugerida${nov > 1 ? 's' : ''}</span>` : ''}</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3A08D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+      }).join('')
+      + '<button class="ml-nova" id="ml-nova">+ Nova lista</button>';
+    box.querySelectorAll('[data-ml]').forEach((b) => b.addEventListener('click', () => { listaAberta = b.dataset.ml; desenharMinhas(); $('#lista').scrollTop = 0; }));
+    $('#ml-nova').onclick = () => abrirEditor(null);
+  }
+
+  // editor: nome + sugestões
+  let ed = null;
+  function abrirEditor(id, comCodigo) {
+    const l = id ? lerListas().find((x) => x.id === id) : null;
+    ed = { id, marc: new Map(), tocados: new Set(), vistosAntes: new Set(l ? l.vistos || [] : []), mostrados: new Set(), confirmarExcluir: false };
+    if (l) for (const c of l.cods) ed.marc.set(c, true);
+    if (comCodigo) { ed.marc.set(comCodigo, true); ed.tocados.add(comCodigo); }
+    $('#ed-titulo').textContent = l ? 'Editar lista' : 'Nova lista';
+    $('#ed-nome').value = l ? l.nome : '';
+    $('#ed-excluir').style.display = l ? 'block' : 'none'; $('#ed-excluir').textContent = 'Excluir lista';
+    desenharSugestoes();
+    ir('editar'); $('#editar').scrollTop = 0;
+    if (!l) setTimeout(() => $('#ed-nome').focus(), 150);
+  }
+  function desenharSugestoes() {
+    const nome = $('#ed-nome').value.trim(), mapa = porCodigo(), novaLista = !ed.id;
+    const sug = sugerir(nome);
+    for (const it of sug) {
+      // lista nova: sugestões já vêm marcadas; lista existente: sugestões novas vêm desmarcadas
+      if (!ed.tocados.has(it.c) && !ed.marc.has(it.c)) ed.marc.set(it.c, novaLista && it.st !== 'CANCELADO');
+    }
+    const sugSet = new Set(sug.map((it) => it.c));
+    const extras = [...ed.marc.keys()].filter((c) => !sugSet.has(c) && mapa[c] && (ed.marc.get(c) || ed.tocados.has(c))).map((c) => mapa[c]);
+    const todos = ordenar([...sug, ...extras]);
+    ed.mostrados = new Set(sug.map((it) => it.c));
+    const grupos = {};
+    for (const it of todos) (grupos[disc(it)] = grupos[disc(it)] || []).push(it);
+    const n = [...ed.marc.values()].filter(Boolean).length;
+    $('#ed-salvar').textContent = n ? `Salvar lista (${n} prancha${n > 1 ? 's' : ''})` : 'Salvar lista';
+    if (!todos.length) {
+      $('#ed-sug').innerHTML = nome.length >= 3 ? '<p style="margin-top:18px;font-size:14px;color:var(--sub);line-height:1.45">Nenhuma prancha com esse nome. Salve a lista assim mesmo e adicione pela ☆ nas outras abas.</p>' : '';
+      return;
+    }
+    const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    $('#ed-sug').innerHTML = (sug.length ? `<div style="margin-top:16px;font-size:13px;color:var(--sub)">${sug.length} prancha${sug.length > 1 ? 's' : ''} sugerida${sug.length > 1 ? 's' : ''} pelo nome</div>` : '')
+      + ORDEM.filter((g) => grupos[g]).map((g) => {
+        const its = grupos[g], todas = its.every((it) => ed.marc.get(it.c));
+        return `<div class="sug-grupo"><span>${g} · ${its.length}</span><button data-grupo="${g}">${todas ? 'Desmarcar todas' : 'Marcar todas'}</button></div>`
+          + its.map((it) => {
+            const on = !!ed.marc.get(it.c), nova = !!ed.id && sugSet.has(it.c) && !ed.vistosAntes.has(it.c) && !ed.tocados.has(it.c) && !on;
+            return `<button class="sug${on ? ' on' : ''}" data-sug="${esc(it.c)}" aria-pressed="${on}"><span class="caixa">${on ? check : ''}</span>
+              <span style="flex:1;min-width:0"><span class="t1">${esc(it.t)}${nova ? '<span class="badge-nova">NOVA</span>' : ''}</span><span class="t2">${esc(it.s)} · ${esc(textoStatus(it))}</span></span></button>`;
+          }).join('');
+      }).join('');
+    $('#ed-sug').querySelectorAll('[data-sug]').forEach((b) => b.addEventListener('click', () => {
+      const c = b.dataset.sug; ed.marc.set(c, !ed.marc.get(c)); ed.tocados.add(c); desenharSugestoes();
+    }));
+    $('#ed-sug').querySelectorAll('[data-grupo]').forEach((b) => b.addEventListener('click', () => {
+      const its = grupos[b.dataset.grupo], v = !its.every((it) => ed.marc.get(it.c));
+      for (const it of its) { ed.marc.set(it.c, v); ed.tocados.add(it.c); }
+      desenharSugestoes();
     }));
   }
+  let tEd = null;
+  $('#ed-nome').addEventListener('input', () => { clearTimeout(tEd); tEd = setTimeout(desenharSugestoes, 220); });
+  $('#ed-voltar').addEventListener('click', () => { ir('lista'); desenharLista(); });
+  $('#ed-salvar').addEventListener('click', () => {
+    const nome = $('#ed-nome').value.trim();
+    if (!nome) { $('#ed-nome').focus(); $('#ed-dica').innerHTML = '<span style="color:var(--verm)">Dê um nome para a lista.</span>'; return; }
+    const listas = lerListas(), cods = [...ed.marc.entries()].filter(([, v]) => v).map(([c]) => c);
+    let l = ed.id && listas.find((x) => x.id === ed.id);
+    if (!l) { l = { id: 'l' + Date.now().toString(36), criada: Date.now(), vistos: [] }; listas.push(l); }
+    l.nome = nome; l.cods = cods; l.vistos = [...new Set([...(l.vistos || []), ...ed.mostrados])];
+    gravarListas(listas);
+    abaAtual = ESTRELA; listaAberta = l.id; $('#lq').value = '';
+    abrirLista(); $('#lista').scrollTop = 0;
+  });
+  $('#ed-excluir').addEventListener('click', () => {
+    if (!ed.confirmarExcluir) { ed.confirmarExcluir = true; $('#ed-excluir').textContent = 'Toque de novo para excluir'; return; }
+    gravarListas(lerListas().filter((x) => x.id !== ed.id));
+    listaAberta = null; abaAtual = ESTRELA; abrirLista();
+  });
+
+  // ☆ em qualquer prancha: escolher listas
+  let feItem = null;
+  function abrirEstrela(it) {
+    feItem = it;
+    $('#fe-tit').textContent = it.t;
+    desenharFolha();
+    $('#folha-estrela').classList.add('on');
+  }
+  function desenharFolha() {
+    const listas = lerListas();
+    const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    $('#fe-listas').innerHTML = listas.map((l) => {
+      const on = l.cods.includes(feItem.c);
+      return `<button class="sug${on ? ' on' : ''}" data-fe="${l.id}" aria-pressed="${on}"><span class="caixa">${on ? check : ''}</span><span class="t1" style="flex:1">${esc(l.nome)}</span></button>`;
+    }).join('') || '<p style="font-size:14px;color:var(--sub);margin:6px 0 0">Você ainda não tem listas.</p>';
+    $('#fe-listas').querySelectorAll('[data-fe]').forEach((b) => b.addEventListener('click', () => {
+      const listas = lerListas(), l = listas.find((x) => x.id === b.dataset.fe);
+      l.cods = l.cods.includes(feItem.c) ? l.cods.filter((c) => c !== feItem.c) : [...l.cods, feItem.c];
+      gravarListas(listas); desenharFolha();
+    }));
+  }
+  function fecharFolha() { $('#folha-estrela').classList.remove('on'); desenharLista(); }
+  $('#fe-ok').addEventListener('click', fecharFolha);
+  $('#folha-estrela').addEventListener('click', (e) => { if (e.target.id === 'folha-estrela') fecharFolha(); });
+  $('#fe-nova').addEventListener('click', () => { const c = feItem.c; $('#folha-estrela').classList.remove('on'); abrirEditor(null, c); });
   $('#lq').addEventListener('input', desenharLista);
 
   // ---------- senha e criptografia (AES-256-GCM, chave PBKDF2) ----------
