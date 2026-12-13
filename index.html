@@ -103,6 +103,21 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 .chip-st{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px}
 .nov-linha{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:0;margin-top:9px}
 .home-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--borda);border-radius:999px;padding:9px 14px;font:700 13px 'Space Grotesk',sans-serif;white-space:nowrap;color:var(--tinta)}
+/* cronograma */
+#crono>*{flex-shrink:0}
+.dias-cr{display:flex;gap:6px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.dias-cr::-webkit-scrollbar{display:none}
+.dcr{flex:none;width:50px;padding:8px 0 7px;border-radius:14px;border:1px solid var(--borda);background:#fff;text-align:center;font-family:Inter,sans-serif;color:var(--tinta)}
+.dcr .s{font-size:11px;font-weight:600;color:var(--sub)}.dcr .n{font:700 18px 'Space Grotesk',sans-serif;margin-top:1px}
+.dcr .c{font-size:10px;height:13px;margin-top:2px;color:#2F6FA8;font-weight:700}
+.dcr.on{background:var(--terra);border-color:var(--terra);color:#fff}.dcr.on .s,.dcr.on .c{color:#FFE3D3}
+.dcr.dom{opacity:.55}
+.cr-grupo{margin-top:18px;font:700 12px Inter,sans-serif;color:var(--sub);letter-spacing:.3px;text-transform:uppercase}
+.cr-at{display:flex;gap:12px;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:11px 12px;margin-top:6px}
+.cr-at .t1{font:700 14px/1.25 'Space Grotesk',sans-serif}
+.cr-at .t2{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.35}
+.cr-barra{height:5px;border-radius:5px;background:#EFE6DA;margin-top:7px;overflow:hidden}.cr-barra span{display:block;height:100%;background:var(--verde)}
+.chuva-tag{display:inline-block;font:700 10px Inter,sans-serif;color:#2F6FA8;background:#E6F0FA;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:1px}
 /* minhas listas */
 .item .estrela{width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none;margin-left:-6px}
 .ml-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;margin-top:8px}
@@ -163,9 +178,9 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
       <div><div class="nome">Lista de Projetos</div><div class="sub">Abrir pranchas</div></div>
     </button>
-    <button class="bloco em-breve">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="selo">Em breve</span></div>
-      <div><div class="nome">Cronograma</div><div class="sub">Etapas da obra</div></div>
+    <button class="bloco" id="b-crono">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <div><div class="nome">Cronograma</div><div class="sub">Próximas 2 semanas</div></div>
     </button>
     <button class="bloco em-breve">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg><span class="selo">Em breve</span></div>
@@ -272,6 +287,22 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   <button class="ml-nova" id="fe-nova">+ Nova lista com esta prancha</button>
   <button class="btn escuro" id="fe-ok" style="margin-top:12px">Pronto</button>
 </div></div>
+
+<!-- CRONOGRAMA -->
+<section id="crono" class="tela" aria-label="Cronograma">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="redondo" data-ir="inicio" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 style="margin:0;font-size:24px;line-height:1.1">Cronograma</h1><div id="cr-sub" style="font-size:12px;color:var(--sub);margin-top:2px"></div></div>
+  </div>
+  <div class="dias-cr" id="cr-dias"></div>
+  <label style="margin-top:12px;height:46px;border-radius:14px;border:1px solid var(--borda);background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5B50" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="cr-q" type="search" placeholder="Filtrar: gerador, drywall, eixo 4…" aria-label="Filtrar atividades" style="border:0;outline:0;font:16px Inter,sans-serif;flex:1;background:transparent;color:var(--tinta)">
+  </label>
+  <div id="cr-resumo" style="margin-top:10px;font-size:12px;color:var(--sub)"></div>
+  <div id="cr-lista" style="padding-bottom:20px"></div>
+  <div class="rodape" style="margin-top:auto;padding-top:14px">Só as próximas 2 semanas · Prumo</div>
+</section>
 
 <!-- SENHA DA EQUIPE -->
 <section id="senha" class="tela" aria-label="Senha da equipe">
@@ -411,14 +442,22 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     hr.time.forEach((t, i) => { if (t.startsWith(hoje) && +t.slice(11, 13) >= agora.getHours() && hr.precipitation_probability[i] >= 30 && !prox) prox = [hr.precipitation_probability[i], t.slice(11, 13)]; });
     const linhaAgora = prox ? `chuva ${prox[0]}% às ${+prox[1]}h` : 'sem chuva prevista hoje';
     // alerta: primeiro dia com chuva forte provável
-    let alerta = '', iAl = -1;
+    let alerta = '', iAl = -1; alertaDia = null;
     for (let i = 0; i < d.time.length; i++) {
       if (d.precipitation_probability_max[i] >= 70 && d.precipitation_sum[i] >= 10) { iAl = i; break; }
     }
     if (iAl >= 0) {
       const nomeDia = iAl === 0 ? 'Hoje' : iAl === 1 ? 'Amanhã' : DIAS[new Date(d.time[iAl] + 'T12:00').getDay()];
       const forte = d.precipitation_sum[iAl] >= 20 || d.weather_code[iAl] >= 95;
-      alerta = `⚠ ${nomeDia}: chuva${forte ? ' forte' : ''} ${periodo(d.time[iAl])} (~${Math.round(d.precipitation_sum[iAl])} mm) · atenção a concretagem e impermeabilização`;
+      alerta = `⚠ ${nomeDia}: chuva${forte ? ' forte' : ''} ${periodo(d.time[iAl])} (~${Math.round(d.precipitation_sum[iAl])} mm)`;
+      const diaAl = d.time[iAl];
+      if (CRONO && diaAl >= CRONO.de && diaAl <= CRONO.ate) {
+        const sens = CRONO.itens.filter((a) => a.i <= diaAl && a.f >= diaAl && a.p < 100 && sensivel(a));
+        const TIPOS = [[/CONCRET/i, 'concretagem'], [/IMPERMEAB/i, 'impermeabilização'], [/VALA|ESCAVA|ATERRO/i, 'valas e escavação'], [/REGULARIZA|SUB-?LEITO|COMPACTA|TERRAPLEN/i, 'terraplenagem'], [/COBERTURA|TELHA|PLATIBANDA/i, 'cobertura'], [/PAVIMENT|ASFALT/i, 'pavimentação'], [/DRENAG/i, 'drenagem'], [/PINTURA EXT|FACHAD/i, 'fachada'], [/I[ÇC]AMENTO|MONTAGEM/i, 'montagem metálica']];
+        const tipos = TIPOS.filter(([re]) => sens.some((a) => re.test(a.n))).map(([, t]) => t);
+        alerta += sens.length ? ` · ${sens.length} atividade${sens.length > 1 ? 's' : ''} programada${sens.length > 1 ? 's' : ''} sensíve${sens.length > 1 ? 'is' : 'l'} à chuva: ${tipos.slice(0, 4).join(', ')}` : ' · nenhuma atividade sensível à chuva programada';
+        alertaDia = diaAl;
+      } else alerta += ' · atenção a concretagem, impermeabilização e serviços externos';
     }
     const dias = d.time.map((t, i) => {
       const dt = new Date(t + 'T12:00'), al = i === iAl, p = d.precipitation_probability_max[i];
@@ -434,22 +473,24 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
         <div style="flex:1;min-width:0"><span class="gro" style="font-weight:700;font-size:22px">${Math.round(w.current.temperature_2m)}°</span> <span style="font-size:12px;color:var(--sub)">${descr(w.current.weather_code)} · ${linhaAgora}</span></div>
       </div>
       <div style="display:flex;gap:2px;margin-top:6px">${dias}</div>
-      ${alerta ? `<div style="margin-top:6px;font-size:12.5px;font-weight:600;color:#C2410C;background:#FFF1E6;border-radius:10px;padding:8px 10px;line-height:1.35">${esc(alerta)}</div>` : ''}
+      ${alerta ? `<div id="alerta-chuva" style="margin-top:6px;font-size:12.5px;font-weight:600;color:#C2410C;background:#FFF1E6;border-radius:10px;padding:8px 10px;line-height:1.35">${esc(alerta)}${alertaDia ? ' <span style="text-decoration:underline">Ver no cronograma ›</span>' : ''}</div>` : ''}
       <div style="font-size:10px;color:#A29384;margin-top:6px;text-align:right">Previsão para a obra · Osasco · ${esc(quando)}</div>`;
     box.style.display = 'block';
+    const al = $('#alerta-chuva');
+    if (al && alertaDia) al.onclick = () => { abrirCrono().then(() => { if (CRONO) { crDia = alertaDia; desenharCrono(); } }); };
   }
+  let alertaDia = null, ultimoClima = null;
   function carregarClima() {
-    try { const c = JSON.parse(ler('prumo-clima') || 'null'); if (c && c.w.daily.time[0] === new Date().toLocaleDateString('sv-SE')) desenharClima(c.w, 'atualizada ' + c.hora); } catch (e) {}
+    try { const c = JSON.parse(ler('prumo-clima') || 'null'); if (c && c.w.daily.time[0] === new Date().toLocaleDateString('sv-SE')) { ultimoClima = [c.w, 'atualizada ' + c.hora]; desenharClima(...ultimoClima); } } catch (e) {}
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${OBRA.lat}&longitude=${OBRA.lon}&current=temperature_2m,weather_code&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=7`;
     fetch(url).then((r) => r.json()).then((w) => {
       if (!w.daily) return;
       const hora = new Date().toTimeString().slice(0, 5);
       guardar('prumo-clima', JSON.stringify({ w, hora }));
-      desenharClima(w, 'atualizada ' + hora);
+      desenharClima(w, 'atualizada ' + hora); ultimoClima = [w, 'atualizada ' + hora];
+      cronoParaAlerta().then((c) => { if (c && ultimoClima) desenharClima(...ultimoClima); });
     }).catch(() => {});
   }
-  carregarClima();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { carregarClima(); desenharInicio(); } });
 
   // novidades de projeto: o que mudou na última atualização do Forma
   const dataBR = (t) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
@@ -492,6 +533,74 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     box.querySelectorAll('[data-hl]').forEach((b) => b.addEventListener('click', () => { abaAtual = ESTRELA; listaAberta = b.dataset.hl; $('#lq').value = ''; abrirLista(); }));
   }
 
+
+  // ---------- cronograma (só 2 semanas, criptografado com a chave da equipe) ----------
+  let CRONO = null, crDia = null;
+  const SENSIVEL = /CONCRET|IMPERMEAB|PINTURA EXT|FACHAD|ESCAVA|VALA|ATERRO|TERRAPLEN|I[ÇC]AMENTO|MONTAGEM D[AE] ESTRUTURA MET|COBERTURA|TELHA|PAVIMENT|DRENAG|ASFALT|REGULARIZA|SUBLEITO|SUB-LEITO|COMPACTA|PLATIBANDA/i;
+  const sensivel = (a) => SENSIVEL.test(a.n) && !/FIT-OUT|SUPRIMENTOS|MARCOS/i.test(a.c.join(' '));
+  async function carregarCrono(k) {
+    const r = await fetch('crono.bin', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('sem cronograma');
+    const txt = new TextDecoder().decode(await abrirCaixa(k, new Uint8Array(await r.arrayBuffer())));
+    CRONO = JSON.parse(txt);
+    if (ultimoClima) desenharClima(...ultimoClima);
+    return CRONO;
+  }
+  const isoDia = (d) => d.toLocaleDateString('sv-SE');
+  function chuvaDoDia(iso) {
+    try { const c = JSON.parse(ler('prumo-clima') || 'null'); const i = c.w.daily.time.indexOf(iso); return i < 0 ? null : { p: c.w.daily.precipitation_probability_max[i], mm: c.w.daily.precipitation_sum[i] }; } catch (e) { return null; }
+  }
+  async function abrirCrono() {
+    let k = await chaveSalva();
+    if (!k) { k = await pedirSenha('inicio'); if (!k) return; }
+    ir('crono');
+    $('#cr-lista').innerHTML = '<div style="margin:40px auto;text-align:center;font-size:14px;color:var(--sub)"><div class="giro" style="margin:0 auto 14px;border-color:#E6DCCF;border-top-color:var(--terra)"></div>Abrindo o cronograma…</div>';
+    try { await carregarCrono(k); }
+    catch (e) { $('#cr-lista').innerHTML = '<p style="margin-top:30px;text-align:center;color:var(--sub);font-size:14px">Não foi possível abrir o cronograma agora. Confira a internet.</p>'; return; }
+    const hoje = isoDia(new Date());
+    crDia = hoje >= CRONO.de && hoje <= CRONO.ate ? hoje : CRONO.de;
+    desenharCrono();
+  }
+  function desenharCrono() {
+    const de = new Date(CRONO.de + 'T12:00'), ate = new Date(CRONO.ate + 'T12:00'), hoje = isoDia(new Date());
+    $('#cr-sub').textContent = `${de.getDate()}/${de.getMonth() + 1} a ${ate.getDate()}/${ate.getMonth() + 1} · atualizado ${CRONO.gerado}`;
+    const dias = [];
+    for (let d = new Date(de); d <= ate; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
+    $('#cr-dias').innerHTML = dias.map((d) => {
+      const iso = isoDia(d), ch = chuvaDoDia(iso);
+      return `<button class="dcr${iso === crDia ? ' on' : ''}${d.getDay() === 0 ? ' dom' : ''}" data-dia="${iso}"><div class="s">${iso === hoje ? 'Hoje' : DIA3[d.getDay()]}</div><div class="n">${d.getDate()}</div><div class="c">${ch && ch.p >= 50 ? '☂ ' + ch.p + '%' : ''}</div></button>`;
+    }).join('');
+    $('#cr-dias').querySelectorAll('[data-dia]').forEach((b) => b.addEventListener('click', () => { crDia = b.dataset.dia; desenharCrono(); }));
+    const sel = $('#cr-dias .on'); if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const q = norm($('#cr-q').value.trim());
+    let its = CRONO.itens.filter((a) => a.i <= crDia && a.f >= crDia);
+    if (q) its = its.filter((a) => norm(a.n + ' ' + a.c.join(' ')).includes(q));
+    const ch = chuvaDoDia(crDia), chove = ch && ch.p >= 60;
+    const grupos = {};
+    if (chove) its = [...its.filter(sensivel), ...its.filter((a) => !sensivel(a))];   // em dia de chuva, o que a chuva atrapalha vem primeiro
+    for (const a of its) { const g = chove && sensivel(a) ? '☂ Sensíveis à chuva' : (a.c[1] || a.c[0] || 'Outros'); (grupos[g] = grupos[g] || []).push(a); }
+    const nSens = chove ? its.filter(sensivel).length : 0;
+    $('#cr-resumo').innerHTML = `${its.length} atividade${its.length === 1 ? '' : 's'} neste dia` + (chove ? ` · <span style="color:#2F6FA8;font-weight:600">☂ chuva ${ch.p}%${nSens ? ` – ${nSens} sensíve${nSens > 1 ? 'is' : 'l'} à chuva` : ''}</span>` : '');
+    const fmt = (iso) => { const d = new Date(iso + 'T12:00'); return `${d.getDate()}/${d.getMonth() + 1}`; };
+    $('#cr-lista').innerHTML = Object.keys(grupos).map((g) => `<div class="cr-grupo">${esc(g)} · ${grupos[g].length}</div>` + grupos[g].map((a) => {
+      const onde = a.c.slice(2).join(' › ');
+      const periodo = a.m ? 'Marco' : (a.i === a.f ? 'só neste dia' : `${a.a ? 'em andamento' : 'de ' + fmt(a.i)} até ${a.d ? 'depois de ' + fmt(CRONO.ate) : fmt(a.f)}`);
+      const cor = a.p >= 100 ? 'var(--verde)' : 'var(--terra)';
+      return `<div class="cr-at"><div style="flex:1;min-width:0">
+        <div class="t1">${a.m ? '◆ ' : ''}${esc(a.n)}${chove && sensivel(a) ? '<span class="chuva-tag">☂ chuva</span>' : ''}</div>
+        <div class="t2">${onde ? esc(onde) + '<br>' : ''}${periodo} · <b style="color:${cor}">${a.p}%</b></div>
+        <div class="cr-barra"><span style="width:${a.p}%;background:${cor}"></span></div></div></div>`;
+    }).join('')).join('') || '<p style="margin-top:24px;color:var(--sub);font-size:14px">Nada programado para este dia.</p>';
+  }
+  $('#cr-q').addEventListener('input', () => { if (CRONO) desenharCrono(); });
+  $('#b-crono').addEventListener('click', abrirCrono);
+  // cronograma em segundo plano para o alerta de chuva (só se a senha já estiver salva)
+  async function cronoParaAlerta() {
+    try { if (CRONO) return CRONO; const k = await chaveSalva(); if (!k) return null; return await carregarCrono(k); } catch (e) { return null; }
+  }
+
+  carregarClima();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { carregarClima(); desenharInicio(); } });
   // ---------- câmera ----------
   async function abrirCamera() {
     if (stream) return;
