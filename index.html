@@ -1158,7 +1158,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
       const pdf = await abrirCaixa(k, buf);
       pdfBaixar = { bytes: pdf, nome: `${it.c}_${M.pad(info.r)}${emRevisao ? '_EM-REVISAO' : ''}.pdf` };
       $('#v-baixar').disabled = false; $('#v-baixar').style.opacity = 1;
-      pdfAtual = await lib.getDocument({ data: new Uint8Array(pdf) }).promise;
+      pdfAtual = await lib.getDocument({ data: new Uint8Array(pdf.slice(0)) }).promise; // cópia: o pdf.js transfere o buffer para o worker e esvaziaria o arquivo do botão Baixar
       zoom = 1; await desenharPaginas();
     } catch (e) {
       console.warn('prumo-viewer', e);
