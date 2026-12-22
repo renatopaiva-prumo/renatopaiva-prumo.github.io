@@ -145,6 +145,25 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
 .dica-pinca{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:rgba(36,27,22,.9);color:#F3EDE4;font:500 13px Inter,sans-serif;padding:10px 16px;border-radius:999px;pointer-events:none;transition:opacity .6s;z-index:3}
 #paginas canvas{background:#fff;border-radius:3px;display:block}
 @media (prefers-reduced-motion:reduce){.pl,.pb,.tg,.tela{animation:none}}
+/* efetivo */
+.ef-topo{display:flex;align-items:center;gap:12px}.ef-topo h1{margin:0;font-size:24px;line-height:1.1}
+#ef-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}#ef-nums button{border:0;background:none;padding:0;text-align:left;min-height:56px}#ef-nums b{display:block;font:700 34px/1.1 'Space Grotesk',sans-serif}#ef-nums span{font-size:13px;color:var(--sub)}
+#efetivo .bloco{height:auto;min-height:150px;flex:0 1 190px;width:100%}
+#ef-lista input,#ef-lista select,#ef-folha input{box-sizing:border-box;width:100%;height:46px;border:1px solid var(--borda);border-radius:14px;background:#fff;padding:0 12px;font:16px Inter,sans-serif;color:var(--tinta)}
+#ef-folha label{font-size:13px;font-weight:600;color:var(--sub);display:grid;gap:6px}
+#ef-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -20px 0;padding:0 20px 2px;flex:none}#ef-chips button{flex:none;height:44px;border-radius:999px;border:1px solid #D9CBB9;background:#fff;padding:0 14px;font:600 14px Inter,sans-serif}#ef-chips button[aria-pressed=true]{background:var(--tinta);color:var(--areia);border-color:var(--tinta)}
+#ef-itens{margin-top:10px;background:#fff;border:1px solid var(--borda);border-radius:18px;overflow:hidden;flex:none}
+.ef-li{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 16px;border:0;border-bottom:1px solid var(--chip);background:#fff;text-align:left}.ef-li:last-child{border-bottom:0}.ef-li>span{display:flex;flex-direction:column;gap:1px;min-width:0}.ef-li b{font-size:15px;font-weight:600}.ef-li i{font-style:normal;font-size:13px;color:var(--sub)}.ef-li .d{align-items:flex-end;flex:none}.ef-li em{font-style:normal;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+.ef-seta{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center}.ef-seta:disabled{opacity:.3}
+#ef-folha{position:fixed;inset:0;z-index:20;display:none;background:rgba(42,33,28,.45);align-items:flex-end;justify-content:center}#ef-folha .painel{background:var(--areia);width:100%;max-width:520px;box-sizing:border-box;border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 14px)}
+.ef-op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.ef-op button{height:48px;border-radius:14px;border:1px solid var(--borda);background:#fff;font:600 14px Inter,sans-serif}.ef-op button[aria-pressed=true]{background:var(--tinta);color:var(--areia)}
+.ef-txt{display:block;margin:6px auto 0;border:0;background:none;color:var(--sub);font:600 14px Inter,sans-serif;min-height:44px}#ef-gravar:disabled{opacity:.4}
+#ef-foto{padding:0;background:#241B16;color:var(--areia);max-width:none;overflow:hidden}#ef-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#241B16}
+#ef-mold{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 250px);aspect-ratio:.455;max-width:88vw;border-radius:14px;border:3px solid #E8743B;box-shadow:0 0 0 200vmax rgba(0,0,0,.5);z-index:1}
+#ef-pe{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:2;padding:0 20px}
+#ef-disparo{width:78px;height:78px;border-radius:50%;background:var(--areia);border:5px solid #241B16;box-shadow:0 0 0 4px var(--areia)}
+#ef-lendo{position:absolute;inset:0;background:rgba(36,27,22,.85);z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:600 16px Inter}#ef-lendo.on{display:flex}
+#ef-banner{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 72px);z-index:3;display:none;align-items:center;gap:10px;background:var(--verde);color:#fff;border-radius:16px;padding:12px 14px;max-width:488px;margin:auto}#ef-banner.amb{background:#F5A524;color:var(--tinta)}#ef-banner b{display:block;font-size:16px}#ef-banner i{font-style:normal;font-size:14px}#ef-banner button{border:1px solid currentColor;background:none;border-radius:999px;height:44px;padding:0 12px;font:600 13px Inter,sans-serif;flex:none}
 </style>
 </head>
 <body>
@@ -184,9 +203,13 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       <div><div class="nome">Cronograma</div><div class="sub">Próximas 2 semanas</div></div>
     </button>
-    <button class="bloco em-breve">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg><span class="selo">Em breve</span></div>
-      <div><div class="nome">RDO</div><div class="sub">Diário de obra</div></div>
+    <button class="bloco" id="b-efetivo">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
+      <div><div class="nome">Efetivo</div><div class="sub">Quem está na obra</div></div>
+    </button>
+    <button class="bloco em-breve" style="grid-column:1/-1;height:62px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:0 18px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg>
+      <div class="nome" style="flex:1">RDO</div><span class="selo">Em breve</span>
     </button>
   </div>
   <div class="card" id="novidades" style="margin-top:14px;padding:14px 16px">
@@ -350,9 +373,47 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   <div id="lista-busca" style="margin-top:6px"></div>
 </section>
 
+<!-- EFETIVO -->
+<section id="efetivo" class="tela" aria-label="Efetivo">
+  <div class="ef-topo"><button class="redondo" data-ir="inicio" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Efetivo</h1></div>
+  <div class="card" style="margin-top:22px;padding:18px"><div id="ef-data" style="font-size:14px;font-weight:600;color:var(--sub)"></div><div id="ef-nums"></div></div>
+  <button class="bloco ativo" id="ef-b-foto" style="margin-top:14px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 7h14M5 11.5h14M5 16h14M10 7v14.5M14.5 7v14.5"/></svg><div><div class="nome">Fotografar ponto</div><div class="sub" style="font-size:13px">Registrar os cartões de hoje</div></div></button>
+  <button class="bloco" id="ef-b-lista" style="margin-top:14px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><div><div class="nome">Funcionários do dia</div><div class="sub" style="font-size:13px">Ver quem veio e quem faltou</div></div></button>
+  <p id="ef-dica" style="margin:14px 0 0;font-size:14px;font-weight:600;color:var(--terra)"></p>
+  <div class="rodape" style="margin-top:auto;padding-top:14px;font-size:12px">Em teste: os registros ficam só neste celular</div>
+</section>
+<section id="ef-senha" class="tela" aria-label="Senha do efetivo">
+  <div class="ef-topo"><button class="redondo" data-ir="inicio" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Efetivo</h1></div>
+  <h1 style="margin:48px 0 0;font-size:28px;line-height:1.15">Senha do Efetivo</h1>
+  <p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:#4A3E36">É diferente da senha da equipe. Ela é pedida só uma vez neste celular.</p>
+  <label for="ef-senha-in" class="rot" style="margin-top:28px">Senha</label>
+  <input id="ef-senha-in" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:8px;height:54px;flex:none;border-radius:14px;border:2px solid var(--terra);background:#fff;padding:0 16px;font:18px Inter,sans-serif;color:var(--tinta)">
+  <div id="ef-senha-erro" role="alert" style="margin-top:10px;font-size:14px;color:var(--verm);min-height:20px"></div>
+  <button class="btn terra" id="ef-senha-ok" style="margin-top:auto;flex:none">Entrar</button>
+</section>
+<section id="ef-foto" class="tela" aria-label="Fotografar ponto">
+  <video id="ef-video" playsinline muted autoplay></video><div id="ef-mold" aria-hidden="true"></div>
+  <div class="topo-cam"><button class="redondo vidro" data-ir="efetivo" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EDE4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><span class="gro vidro" style="font-weight:700;font-size:17px;padding:10px 16px;border-radius:999px">Fotografar ponto</span><button class="redondo vidro" id="ef-luz" aria-label="Lanterna" style="visibility:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3EDE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+  <div id="ef-banner" role="status"></div>
+  <div id="ef-pe"><div id="ef-cam-dica" style="text-align:center;font-size:15px;line-height:1.35;margin-bottom:14px"></div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><span id="ef-cont" style="font-size:15px;font-weight:600"></span><button id="ef-disparo" aria-label="Tirar foto do cartão"></button><button id="ef-ver" class="vidro" style="justify-self:end;height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600">Ver lista</button></div></div>
+  <input type="file" id="ef-arq" accept="image/*" capture="environment" hidden>
+  <div id="ef-lendo"><div class="giro"></div><div id="ef-lendo-t"></div></div>
+</section>
+<section id="ef-lista" class="tela" aria-label="Funcionários do dia">
+  <div class="ef-topo"><button class="redondo" data-ir="efetivo" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Funcionários do dia</h1></div>
+  <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between"><button class="ef-seta" id="ef-ant" aria-label="Dia anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><span id="ef-dia" style="font-size:16px;font-weight:600"></span><button class="ef-seta" id="ef-prox" aria-label="Próximo dia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A211C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
+  <div style="margin-top:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><input type="search" id="ef-busca" placeholder="Buscar nome" aria-label="Buscar por nome"><select id="ef-fun" aria-label="Filtrar por função"></select></div>
+  <div id="ef-chips" role="group" aria-label="Filtrar por situação"></div>
+  <div id="ef-itens"></div>
+</section>
+<div id="ef-folha" role="dialog" aria-label="Efetivo"><div class="painel"></div></div>
+
 <div class="aviso" id="aviso"></div>
 
 <script src="match.js"></script>
+<script src="leitor-ponto.js"></script>
+<script src="efetivo.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -365,6 +426,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('on', t.id === id));
     if (id === 'inicio' && typeof desenharInicio === 'function') desenharInicio();
     if (id === 'camera') abrirCamera(); else fecharCamera();
+    PrumoEfetivo.aoIr(id);
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', (e) => {
@@ -1068,6 +1130,12 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   $('#folha-estrela').addEventListener('click', (e) => { if (e.target.id === 'folha-estrela') fecharFolha(); });
   $('#fe-nova').addEventListener('click', () => { const c = feItem.c; $('#folha-estrela').classList.remove('on'); abrirEditor(null, c); });
   $('#lq').addEventListener('input', desenharLista);
+
+  // ---------- efetivo (módulo em efetivo.js) ----------
+  PrumoEfetivo.iniciar({ $, ir, aviso, guardar, ler, esc, norm: (t) => norm(t), leitorTexto: () => carregarLeitor(), lerTexto: async (w, c) => {
+    await w.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '' });
+    try { return (await w.recognize(c)).data.text; } finally { await w.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: LISTA_OK }); }
+  } });
 
   // ---------- senha e criptografia (AES-256-GCM, chave PBKDF2) ----------
   const b64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
