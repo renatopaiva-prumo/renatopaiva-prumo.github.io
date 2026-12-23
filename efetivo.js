@@ -20,7 +20,41 @@ window.PrumoEfetivo = (() => {
   function salvar() {
     const lim = iso(new Date(Date.now() - 120 * 864e5));
     for (const d in R.r) if (d < lim) delete R.r[d];
-    try { localStorage.setItem('prumo-efetivo', JSON.stringify(R)); return true; } catch (e) { P.aviso('Não consegui guardar neste celular'); return false; }
+    try { localStorage.setItem('prumo-efetivo', JSON.stringify(R)); } catch (e) { P.aviso('Não consegui guardar neste celular'); return false; }
+    filaMonta(); enviar(); return true;
+  }
+
+  // ---------- envio para o banco online (só código da pessoa e horários; a planilha da rede lê de lá) ----------
+  const BANCO = 'https://jxxkkndacpwdjdyrszvp.supabase.co/rest/v1/registros', CHAVE = 'sb_publishable_dZnEp6M-sziDQDLkNWFulw_10cELOGX';
+  let enviando = false;
+  const lerJ = (k, v) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || v; } catch (e) { return v; } };
+  const gravJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  function aparelho() { let a = localStorage.getItem('prumo-ef-aparelho'); if (!a) { a = 'cel-' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('prumo-ef-aparelho', a); } catch (e) {} } return a; }
+  const linha = (d, id, x) => x ? { dia: d, pessoa: id, entrada: x.e || null, saida: x.s2 || null, situacao: x.st || (x.n && !x.e ? 'Conferir' : null), duvida: !!x.d, origem: x.o === 'mao' ? 'mao' : 'foto', aparelho: aparelho() }
+    : { dia: d, pessoa: id, entrada: null, saida: null, situacao: 'Sem registro', duvida: false, origem: 'foto', aparelho: aparelho() };
+  function filaMonta() {   // compara com o que já foi enviado e põe na fila só o que mudou
+    const env = lerJ('prumo-ef-enviado', {}), fila = lerJ('prumo-ef-fila', {}), lim = iso(new Date(Date.now() - 40 * 864e5));
+    const atual = {};
+    for (const d in R.r) if (d >= lim) for (const id in R.r[d]) atual[d + '|' + id] = JSON.stringify(R.r[d][id]);
+    for (const k in atual) if (env[k] !== atual[k]) fila[k] = atual[k];
+    for (const k in env) if (!(k in atual) && k.slice(0, 10) >= lim) fila[k] = '';   // desfeito ("Não é ele")
+    gravJ('prumo-ef-fila', fila);
+  }
+  const naFila = () => Object.keys(lerJ('prumo-ef-fila', {})).length;
+  async function enviar() {
+    if (enviando || !navigator.onLine) return; const fila = lerJ('prumo-ef-fila', {}), ks = Object.keys(fila).slice(0, 200); if (!ks.length) return;
+    enviando = true;
+    try {
+      const corpo = ks.map((k) => { const [d, id] = k.split('|'); return linha(d, id, fila[k] ? JSON.parse(fila[k]) : null); });
+      const r = await fetch(BANCO, { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(corpo) });
+      if (r.ok) {
+        const env = lerJ('prumo-ef-enviado', {}), f2 = lerJ('prumo-ef-fila', {});
+        for (const k of ks) { if (fila[k]) env[k] = fila[k]; else delete env[k]; if (f2[k] === fila[k]) delete f2[k]; }
+        gravJ('prumo-ef-enviado', env); gravJ('prumo-ef-fila', f2);
+      }
+    } catch (e) {}
+    enviando = false; if ($ && $('#efetivo') && $('#efetivo').classList.contains('on')) painel();
+    if (naFila() && navigator.onLine) setTimeout(enviar, 60000);
   }
   const cartao = (d, id) => `${d.slice(0, 7)}-${+d.slice(8) < 16 ? 1 : 2}|${id}`;
   function situacao(id, d) {
@@ -61,7 +95,8 @@ window.PrumoEfetivo = (() => {
     $('#ef-data').textContent = 'Hoje, ' + extenso(hoje()).toLowerCase();
     $('#ef-nums').innerHTML = [['Presente', 'presentes', 'var(--verde)'], ['Falta', 'faltas', 'var(--verm)'], ['Sem foto', 'sem foto', 'var(--tinta)']].map(([s, t, c]) => `<button data-ef-s="${s}"><b style="color:${c}">${n(s)}</b><span>${t}</span></button>`).join('');
     const dd = new Date().getDate();
-    $('#ef-dica').textContent = dd >= 16 ? 'Na 2ª quinzena são duas fotos por cartão: primeiro o lado azul (com o nome), depois o lado laranja.' : dd === 1 ? 'Hoje fotografe também o cartão do mês passado: lado azul e depois o laranja.' : '';
+    const nf = naFila();
+    $('#ef-dica').textContent = (nf ? `⏳ ${nf} registro${nf > 1 ? 's' : ''} esperando internet para ir à planilha. ` : '') + (dd >= 16 ? 'Na 2ª quinzena são duas fotos por cartão: primeiro o lado azul (com o nome), depois o lado laranja.' : dd === 1 ? 'Hoje fotografe também o cartão do mês passado: lado azul e depois o laranja.' : '');
   }
   const COR = { Presente: ['#E3F1E8', '#17633A'], Falta: ['#FBE4E1', '#9F1D13'], Justificado: ['#EFE6DA', '#5A4B41'], 'Sem foto': ['#FFF0D9', '#7A4300'], Conferir: ['#FFF0D9', '#7A4300'], 'Sem expediente': ['#EFE6DA', '#5A4B41'] };
   function lista() {
@@ -225,6 +260,7 @@ window.PrumoEfetivo = (() => {
   }
   function iniciar(p) {
     P = p; $ = p.$; carregar(); DIA = hoje();
+    filaMonta(); enviar(); window.addEventListener('online', enviar); setInterval(() => { if (naFila()) enviar(); }, 120000);
     $('#b-efetivo').onclick = abrir;
     const tenta = async () => { const b = $('#ef-senha-ok'); b.disabled = true; b.textContent = 'Conferindo…'; try { await entrar($('#ef-senha-in').value); P.ir('efetivo'); } catch (e) { $('#ef-senha-erro').textContent = 'Senha incorreta.'; } b.disabled = false; b.textContent = 'Entrar'; };
     $('#ef-senha-ok').onclick = tenta; $('#ef-senha-in').onkeydown = (e) => { if (e.key === 'Enter') tenta(); };
