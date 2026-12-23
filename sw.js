@@ -1,5 +1,5 @@
 // Prumo – service worker simples: busca na rede primeiro e guarda cópia para usar sem sinal.
-const CACHE = 'prumo-v18';
+const CACHE = 'prumo-v19';
 const SHELL = ['./', './index.html', './manifest.json', './match.js', './leitor-ponto.js', './efetivo.js', './efetivo.json', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

@@ -30,7 +30,9 @@ window.PrumoEfetivo = (() => {
   const lerJ = (k, v) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || v; } catch (e) { return v; } };
   const gravJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   function aparelho() { let a = localStorage.getItem('prumo-ef-aparelho'); if (!a) { a = 'cel-' + Math.random().toString(36).slice(2, 10); try { localStorage.setItem('prumo-ef-aparelho', a); } catch (e) {} } return a; }
-  const linha = (d, id, x) => x ? { dia: d, pessoa: id, entrada: x.e || null, saida: x.s2 || null, situacao: x.st || (x.n && !x.e ? 'Conferir' : null), duvida: !!x.d, origem: x.o === 'mao' ? 'mao' : 'foto', aparelho: aparelho() }
+  const quemNovo = (id) => (id[0] === 'r' && EQ ? EQ.find((p) => p.id === id) : null);
+  const linha = (d, id, x) => { const n = quemNovo(id); return { ...linha0(d, id, x), nome: n ? n.nome : null, funcao: n ? n.funcao || null : null }; };   // todas as linhas com as mesmas colunas
+  const linha0 = (d, id, x) => x ? { dia: d, pessoa: id, entrada: x.e || null, saida: x.s2 || null, situacao: x.st || (x.n && !x.e ? 'Conferir' : null), duvida: !!x.d, origem: x.o === 'mao' ? 'mao' : 'foto', aparelho: aparelho() }
     : { dia: d, pessoa: id, entrada: null, saida: null, situacao: 'Sem registro', duvida: false, origem: 'foto', aparelho: aparelho() };
   function filaMonta() {   // compara com o que já foi enviado e põe na fila só o que mudou
     const env = lerJ('prumo-ef-enviado', {}), fila = lerJ('prumo-ef-fila', {}), lim = iso(new Date(Date.now() - 40 * 864e5));
@@ -73,7 +75,40 @@ window.PrumoEfetivo = (() => {
   async function cofre() { if (!COFRE) COFRE = await fetch('efetivo.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw 0; return r.json(); }); return COFRE; }
   async function decifrar(k) {
     const buf = b64(COFRE.dados), t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
-    EQ = JSON.parse(new TextDecoder().decode(t)).map((p) => ({ ...p, nome: bonito(p.nome), funcao: bonito(p.funcao), k: P.norm(p.nome).replace(/[^A-Z ]/g, ' ').split(/\s+/).filter((x) => x.length > 2) }));
+    EQ = JSON.parse(new TextDecoder().decode(t)).map((p) => ({ ...p, nome: bonito(p.nome), funcao: bonito(p.funcao), k: chaves(p.nome) }));
+    for (const n of lerJ('prumo-ef-novos', [])) if (!EQ.some((p) => p.id === n.id)) EQ.push({ ...n, k: chaves(n.nome), novo: 1 });
+  }
+  const chaves = (nome) => P.norm(nome).replace(/[^A-Z ]/g, ' ').split(/\s+/).filter((x) => x.length > 2);
+
+  // ---------- funcionário novo (lido da etiqueta: "000387 - Nome" e "FUNÇÃO/03 - MOD") ----------
+  function daEtiqueta(txt) {
+    let reg = null, nome = null, funcao = '';
+    for (const l0 of txt.split('\n')) {
+      const l = l0.replace(/[|]/g, ' ').trim();
+      if (/CNPJ|LTDA|EMPREGADOR/i.test(l)) continue;
+      const m = /(\d{4,7})\s*[-–—~]\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'. ]{5,70})/.exec(l);
+      if (m && !reg) { reg = m[1]; nome = m[2].replace(/\s+/g, ' ').trim(); continue; }
+      const f = /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ. ]{2,40}?)\s*\/\s*\d+\s*-\s*(MOD|MOI)\b/i.exec(l);
+      if (f && !funcao) funcao = f[1].trim();
+    }
+    if (!reg || !nome || chaves(nome).length < 2) return null;
+    return { id: 'r' + reg.replace(/^0+/, '').padStart(4, '0'), reg, nome: bonito(nome), funcao: bonito(funcao || '') };
+  }
+  function oferecerNovo(nv, r) {
+    const ja = EQ.find((p) => p.id === nv.id); if (ja) return registrar(ja, r);
+    const e = P.esc;
+    folha(`<div class="gro" style="font-weight:700;font-size:21px">Funcionário novo?</div><div style="font-size:14px;color:var(--sub);margin-top:4px">Este nome não está na lista. Confira o que o app leu na etiqueta (registro ${e(nv.reg)}):</div>
+      <label style="margin-top:12px">Nome<input id="ef-nv-nome" value="${e(nv.nome)}" autocomplete="off"></label>
+      <label style="margin-top:10px">Função<input id="ef-nv-fun" value="${e(nv.funcao)}" autocomplete="off"></label>
+      <button class="btn terra" id="ef-nv-ok" style="margin-top:16px">Adicionar e registrar</button><button class="ef-txt" id="ef-nv-lista">É alguém da lista</button><button class="ef-txt" data-fechar>Fotografar de novo</button>`);
+    $('#ef-nv-lista').onclick = () => { fecharFolha(); escolher(r); };
+    $('#ef-nv-ok').onclick = () => {
+      const nome = bonito($('#ef-nv-nome').value.trim()), funcao = bonito($('#ef-nv-fun').value.trim());
+      if (chaves(nome).length < 2) { P.aviso('Confira o nome completo'); return; }
+      const p = { id: nv.id, nome, funcao, k: chaves(nome), novo: 1 };
+      const L = lerJ('prumo-ef-novos', []).filter((x) => x.id !== p.id); L.push({ id: p.id, nome, funcao }); gravJ('prumo-ef-novos', L);
+      EQ.push(p); fecharFolha(); registrar(p, r);
+    };
   }
   async function entrar(senha) {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha.trim().toLowerCase().replace(/\s+/g, '-')), 'PBKDF2', false, ['deriveKey']);
@@ -219,7 +254,8 @@ window.PrumoEfetivo = (() => {
         txt = await prazo(P.lerTexto(w, c), 20000); leuTexto = true;
       } catch (e) {}
       const r = interpretar(T, g.lado, mesDe(txt)), p = quem(txt);
-      if (p) registrar(p, r); else escolher(r);
+      const nv = p ? null : daEtiqueta(txt);
+      if (p) registrar(p, r); else if (nv) oferecerNovo(nv, r); else escolher(r);
       }
     } catch (e) { P.aviso(e && e.m ? 'Não achei o cartão. Tente de novo.' : 'Não consegui ler esta foto'); if (e && e.m) $('#ef-cam-dica').textContent = e.m; else console.error(e); }
     lendo = false; $('#ef-lendo').classList.remove('on'); moldura();
