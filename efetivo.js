@@ -249,6 +249,20 @@ window.PrumoEfetivo = (() => {
     $('#ef-troca').onclick = () => { frente = null; moldura(); R = JSON.parse(banner.antes); salvar(); b.style.display = 'none'; escolher(banner.r); };
     if (navigator.vibrate) navigator.vibrate(60);
     $('#ef-cam-dica').textContent = frente ? `Agora vire o cartão de ${p.nome.split(' ')[0]} e fotografe o lado laranja` : 'Próximo cartão: lado azul, inteiro na moldura'; contagem(); moldura();
+    if (cobre && x.s === 'Falta') confirmaHoje(p, r);
+  }
+  function confirmaHoje(p, r) {   // não leu a batida de hoje: pergunta antes de contar como falta
+    const h = hoje(), e = P.esc;
+    folha(`<div class="gro" style="font-weight:700;font-size:21px;line-height:1.2">${e(p.nome)}</div><div style="font-size:15px;color:var(--sub);margin-top:6px">Não consegui ler a batida de <b>hoje (${curto(h)})</b> neste cartão. No cartão tem batida hoje?</div>
+      <button class="btn terra" id="ef-tem" style="margin-top:16px">Tem batida: vou fotografar de novo</button><button class="ef-txt" id="ef-nao">Não tem: é falta</button>`);
+    $('#ef-tem').onclick = () => {
+      const D = R.r[h] = R.r[h] || {}; if (!D[p.id] || D[p.id].o !== 'mao') D[p.id] = { n: 1, d: 1, o: 'foto' };   // fica "Conferir", não falta
+      salvar(); if (r.lado === 2) frente = { p, ym: r.ym, t: Date.now() };
+      fecharFolha(); moldura(); contagem();
+      $('#ef-cam-dica').textContent = r.lado === 2 ? `Fotografe de novo o lado laranja de ${p.nome.split(' ')[0]}, mais perto e sem reflexo` : 'Fotografe de novo, mais perto e sem reflexo';
+      const b = $('#ef-banner'); b.className = 'amb'; b.querySelector('i').textContent = 'Hoje ficou como Conferir até a nova foto';
+    };
+    $('#ef-nao').onclick = () => fecharFolha();
   }
   function escolher(r, msg) {
     const itens = (q) => EQ.filter((p) => !q || P.norm(p.nome).includes(P.norm(q))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map((p) => `<button class="ef-li" data-q="${p.id}"><span><b>${P.esc(p.nome)}</b><i>${P.esc(p.funcao)}</i></span></button>`).join('');
