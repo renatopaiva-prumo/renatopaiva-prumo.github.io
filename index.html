@@ -46,6 +46,7 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 .bloco.ativo{background:var(--terra);border-color:var(--terra);color:#fff}
 .bloco .nome{font:700 18px/1.15 'Space Grotesk',sans-serif}.bloco .sub{font-size:12px;margin-top:4px;color:var(--sub)}
 .bloco.ativo .sub{color:#fff}
+.bloco{position:relative}.cad{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center}.bloco.ativo .cad{background:rgba(255,255,255,.25)}
 .selo{font-size:10px;font-weight:600;color:var(--sub);background:var(--chip);padding:4px 8px;border-radius:999px}
 .aviso{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--tinta);color:var(--areia);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;white-space:nowrap}
 .aviso.on{opacity:1}
@@ -422,7 +423,13 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   let stream = null, worker = null;
 
   // ---------- navegação ----------
-  function ir(id) {
+  const PROTEGE = { tutorial: 'proj', camera: 'proj', resultado: 'proj', busca: 'proj', lista: 'proj', editar: 'proj', viewer: 'proj', crono: 'crono' };
+  async function ir(id) {
+    const c = PROTEGE[id];
+    if (c && !(await chaveSalva(c))) { const k = await pedirSenha('inicio', c); if (!k) return; }
+    irJa(id);
+  }
+  function irJa(id) {
     document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('on', t.id === id));
     if (id === 'inicio' && typeof desenharInicio === 'function') desenharInicio();
     if (id === 'camera') abrirCamera(); else fecharCamera();
@@ -448,11 +455,13 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   $('#b-leitor').addEventListener('click', () => ir(ler('prumo-tutorial') ? 'camera' : 'tutorial'));
   $('#entendi').addEventListener('click', () => { guardar('prumo-tutorial', '1'); ir('camera'); });
 
-  let PDFS = {}, COFRE = null;
+  let PDFS = {}, COFRE = null, EFSALT = null; const COFRES = { proj: null, crono: null };
   const LIB = (c) => (PDFS[c] && PDFS[c].f ? PDFS[c] : null);   // revisão liberada
   const REV = (c) => (PDFS[c] && PDFS[c].e) || null;              // revisão em análise (não liberada)
   fetch('pdfs.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { PDFS = d; }).catch(() => {});
-  fetch('cofre.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { COFRE = d; }).catch(() => {});
+  fetch('cofre.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { COFRE = d; COFRES.proj = d; desenharCadeados(); }).catch(() => {});
+  fetch('cofre-crono.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { COFRES.crono = d; desenharCadeados(); }).catch(() => {});
+  fetch('efetivo.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { EFSALT = d.salt; desenharCadeados(); }).catch(() => {});
   $('#b-lista').addEventListener('click', () => { listaAberta = null; $('#lq').value = ''; abaAtual = lerListas().length ? ESTRELA : 'Arquitetura'; abrirLista(); });
   fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     DATA = d; PREP = M.prepare(d.itens);
@@ -470,7 +479,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     $('#data-hoje').textContent = `${DIAS[agora.getDay()]}, ${agora.getDate()} de ${MESES[agora.getMonth()]}`;
     const nome = ler('prumo-nome');
     $('#saudacao').textContent = (hh < 12 ? 'Bom dia' : hh < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? `, ${nome}` : '');
-    desenharNovidades(); desenharAviso(); desenharHomeListas();
+    desenharNovidades(); desenharAviso(); desenharHomeListas(); desenharCadeados();
   }
   // nome (só neste celular)
   function abrirNome() { $('#nome-in').value = ler('prumo-nome') || ''; $('#folha-nome').style.display = 'flex'; setTimeout(() => $('#nome-in').focus(), 200); }
@@ -573,7 +582,8 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     return dif === 0 ? 'HOJE' : dif === 1 ? 'ONTEM' : it.dt.slice(0, 5);
   }
   function desenharNovidades() {
-    if (!DATA) return;
+    $('#novidades').style.display = temChave('proj') ? '' : 'none';
+    if (!DATA || !temChave('proj')) return;
     const its = novidadesItens(), box = $('#novidades');
     if (!its.length) { box.innerHTML = `<div style="font-size:13px;color:var(--sub)">Lista atualizada ${esc(DATA.atualizado)}</div>`; return; }
     const grupo = (it) => corDe(it)[1]; const lib = its.filter((it) => grupo(it) === '#1E7B45'), rej = its.filter((it) => grupo(it) === '#B42318'), rev = its.filter((it) => grupo(it) === '#A15C00');
@@ -618,9 +628,9 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     try { const c = JSON.parse(ler('prumo-clima') || 'null'); const i = c.w.daily.time.indexOf(iso); return i < 0 ? null : { p: c.w.daily.precipitation_probability_max[i], mm: c.w.daily.precipitation_sum[i] }; } catch (e) { return null; }
   }
   async function abrirCrono() {
-    let k = await chaveSalva();
-    if (!k) { k = await pedirSenha('inicio'); if (!k) return; }
-    ir('crono');
+    let k = await chaveSalva('crono');
+    if (!k) { k = await pedirSenha('inicio', 'crono'); if (!k) return; }
+    irJa('crono');
     $('#cr-lista').innerHTML = '<div style="margin:40px auto;text-align:center;font-size:14px;color:var(--sub)"><div class="giro" style="margin:0 auto 14px;border-color:#E6DCCF;border-top-color:var(--terra)"></div>Abrindo o cronograma…</div>';
     try { await carregarCrono(k); }
     catch (e) { $('#cr-lista').innerHTML = '<p style="margin-top:30px;text-align:center;color:var(--sub);font-size:14px">Não foi possível abrir o cronograma agora. Confira a internet.</p>'; return; }
@@ -663,7 +673,7 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
   $('#b-crono').addEventListener('click', abrirCrono);
   // cronograma em segundo plano para o alerta de chuva (só se a senha já estiver salva)
   async function cronoParaAlerta() {
-    try { if (CRONO) return CRONO; const k = await chaveSalva(); if (!k) return null; return await carregarCrono(k); } catch (e) { return null; }
+    try { if (CRONO) return CRONO; const k = await chaveSalva('crono'); if (!k) return null; return await carregarCrono(k); } catch (e) { return null; }
   }
 
   carregarClima();
@@ -1139,23 +1149,44 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
 
   // ---------- senha e criptografia (AES-256-GCM, chave PBKDF2) ----------
   const b64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
-  let CHAVE = null;
+  const CHAVES = {};
+  const SENHAS = {
+    proj: ['Senha de Projetos', 'Libera o Leitor de Carimbo e a Lista de Projetos. Digite a senha que a coordenação passou. Ela é pedida só uma vez neste celular.'],
+    crono: ['Senha do Cronograma', 'Libera o cronograma das próximas 2 semanas. Digite a senha que a coordenação passou. Ela é pedida só uma vez neste celular.'],
+  };
+  const temChave = (c) => { const C = COFRES[c]; return !!(C && ler('prumo-chave-' + (C.wsalt || C.salt))); };
+  function desenharCadeados() {
+    const cad = '<span class="cad" aria-label="Precisa de senha"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+    const ef = EFSALT ? !!ler('prumo-ef-' + EFSALT) : true;
+    for (const [id, livre] of [['b-leitor', temChave('proj')], ['b-lista', temChave('proj')], ['b-crono', temChave('crono')], ['b-efetivo', ef]]) {
+      const b = $('#' + id); if (!b) continue; const x = b.querySelector('.cad');
+      if (!livre && !x) b.insertAdjacentHTML('beforeend', cad); else if (livre && x) x.remove();
+    }
+  }
   async function chaveDe(senha) {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(COFRE.salt), iterations: COFRE.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
   }
   const abrirCaixa = (k, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
-  async function chaveSalva() {
-    if (CHAVE) return CHAVE;
-    const raw = ler('prumo-chave-' + (COFRE && (COFRE.wsalt || COFRE.salt)));
-    if (!raw) return null;
-    try { CHAVE = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', true, ['decrypt']); await abrirCaixa(CHAVE, b64(COFRE.check)); return CHAVE; }
-    catch (e) { CHAVE = null; return null; }
+  async function cofreDe(c) {
+    if (!COFRES[c]) try { COFRES[c] = await fetch(c === 'crono' ? 'cofre-crono.json' : 'cofre.json', { cache: 'no-cache' }).then((r) => r.json()); if (c === 'proj') COFRE = COFRES[c]; } catch (e) {}
+    return COFRES[c];
   }
-  function pedirSenha(volta) {
-    return new Promise((ok) => {
+  async function chaveSalva(c = 'proj') {
+    if (CHAVES[c]) return CHAVES[c];
+    const C = await cofreDe(c); if (!C) return null;
+    const raw = ler('prumo-chave-' + (C.wsalt || C.salt));
+    if (!raw) return null;
+    try { const k = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', true, ['decrypt']); await abrirCaixa(k, b64(C.check)); return (CHAVES[c] = k); }
+    catch (e) { return null; }
+  }
+  function pedirSenha(volta, c = 'proj') {
+    return new Promise(async (ok) => {
+      const COFRE = await cofreDe(c);
+      if (!COFRE) { aviso('Sem internet para conferir a senha'); return ok(null); }
+      $('#senha h1').textContent = SENHAS[c][0]; $('#senha h1').nextElementSibling.textContent = SENHAS[c][1];
       $('#senha-in').value = ''; $('#senha-erro').textContent = '';
-      $('#senha-voltar').onclick = () => { ir(volta); ok(null); };
+      $('#senha-voltar').onclick = () => { irJa(volta); ok(null); };
       const tentar = async () => {
         $('#senha-ok').disabled = true; $('#senha-ok').textContent = 'Conferindo…';
         try {
@@ -1170,13 +1201,13 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
           await abrirCaixa(k, b64(COFRE.check));
           const raw = new Uint8Array(await crypto.subtle.exportKey('raw', k));
           guardar('prumo-chave-' + (COFRE.wsalt || COFRE.salt), btoa(String.fromCharCode(...raw)));
-          CHAVE = k; $('#senha-erro').textContent = ''; ok(k);
+          CHAVES[c] = k; $('#senha-erro').textContent = ''; desenharCadeados(); ok(k);
         } catch (e) { $('#senha-erro').textContent = 'Senha incorreta. Confira com a coordenação.'; }
         $('#senha-ok').disabled = false; $('#senha-ok').textContent = 'Entrar';
       };
       $('#senha-ok').onclick = tentar;
       $('#senha-in').onkeydown = (e) => { if (e.key === 'Enter') tentar(); };
-      ir('senha'); setTimeout(() => $('#senha-in').focus(), 100);
+      irJa('senha'); setTimeout(() => $('#senha-in').focus(), 100);
     });
   }
 
