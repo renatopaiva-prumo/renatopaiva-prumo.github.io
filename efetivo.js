@@ -1,6 +1,6 @@
 /* Prumo – módulo Efetivo: fotografa o cartão de ponto e mostra quem veio e quem faltou. */
 window.PrumoEfetivo = (() => {
-  let P, $, DIA, EQ = null, st = null, vindo = null, lendo = false, banner = null;
+  let P, $, DIA, EQ = null, st = null, vindo = null, lendo = false, banner = null, frente = null;   // frente = {p, ym, t}: lado azul lido, esperando a foto do lado laranja
   const filtro = { s: 'Todos', f: '', b: '' };
   const p2 = (n) => String(n).padStart(2, '0');
   const iso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -61,7 +61,7 @@ window.PrumoEfetivo = (() => {
     $('#ef-data').textContent = 'Hoje, ' + extenso(hoje()).toLowerCase();
     $('#ef-nums').innerHTML = [['Presente', 'presentes', 'var(--verde)'], ['Falta', 'faltas', 'var(--verm)'], ['Sem foto', 'sem foto', 'var(--tinta)']].map(([s, t, c]) => `<button data-ef-s="${s}"><b style="color:${c}">${n(s)}</b><span>${t}</span></button>`).join('');
     const dd = new Date().getDate();
-    $('#ef-dica').textContent = dd === 16 ? 'Hoje fotografe os dois lados do cartão: azul e laranja.' : dd === 1 ? 'Hoje fotografe também o cartão do mês passado.' : '';
+    $('#ef-dica').textContent = dd >= 16 ? 'Na 2ª quinzena são duas fotos por cartão: primeiro o lado azul (com o nome), depois o lado laranja.' : dd === 1 ? 'Hoje fotografe também o cartão do mês passado: lado azul e depois o laranja.' : '';
   }
   const COR = { Presente: ['#E3F1E8', '#17633A'], Falta: ['#FBE4E1', '#9F1D13'], Justificado: ['#EFE6DA', '#5A4B41'], 'Sem foto': ['#FFF0D9', '#7A4300'], Conferir: ['#FFF0D9', '#7A4300'], 'Sem expediente': ['#EFE6DA', '#5A4B41'] };
   function lista() {
@@ -171,6 +171,11 @@ window.PrumoEfetivo = (() => {
       if (!g) throw { m: 'Não achei a tabela do cartão. Enquadre o cartão inteiro, sem reflexo.' };
       $('#ef-lendo-t').textContent = 'Lendo as batidas…'; await pausa();
       const T = PrumoPonto.tabela(im, W, H, g);
+      if (g.lado === 2) {   // o lado laranja não tem nome: vale o lado azul fotografado logo antes
+        const f = frente && Date.now() - frente.t < 10 * 60e3 ? frente : null; frente = null;
+        const r2 = interpretar(T, 2, f ? f.ym : null);
+        if (f) registrar(f.p, r2); else escolher(r2, 'Este é o lado laranja, que não tem nome. Fotografe primeiro o lado azul ou escolha a pessoa:');
+      } else {
       $('#ef-lendo-t').textContent = 'Lendo o nome…'; await pausa();
       let txt = '';
       try {
@@ -179,6 +184,7 @@ window.PrumoEfetivo = (() => {
       } catch (e) {}
       const r = interpretar(T, g.lado, mesDe(txt)), p = quem(txt);
       if (p) registrar(p, r); else escolher(r);
+      }
     } catch (e) { P.aviso(e && e.m ? 'Não achei o cartão. Tente de novo.' : 'Não consegui ler esta foto'); if (e && e.m) $('#ef-cam-dica').textContent = e.m; else console.error(e); }
     lendo = false; $('#ef-lendo').classList.remove('on');
   }
@@ -192,18 +198,20 @@ window.PrumoEfetivo = (() => {
       D[p.id] = { ...(v || {}), ...n, d: n.d || 0, o: 'foto' };
     }
     R.c[ck] = h; if (!salvar()) return;
+    const pedeVerso = r.lado === 1 && (r.ym < h.slice(0, 7) || +h.slice(8) >= 16);
+    frente = pedeVerso ? { p, ym: r.ym, t: Date.now() } : null;
     const x = situacao(p.id, h), cobre = cartao(h, p.id) === ck;
     const falta = Object.keys(r.dias).sort().slice(-2).filter((d) => ((R.r[d] || {})[p.id] || {}).d).map(curto);   // só os dois últimos dias; o resto fica marcado na lista
     banner = { antes, r };
     const b = $('#ef-banner'); b.className = falta.length || (cobre && x.s === 'Falta') ? 'amb' : ''; b.style.display = 'flex';
-    b.innerHTML = `<span style="flex:1;min-width:0"><b>${P.esc(p.nome)}</b><i>${!cobre ? `Lado ${r.lado === 1 ? 'azul' : 'laranja'} de ${MES[+r.ym.slice(5) - 1]} registrado` : x.e ? `Entrou hoje às ${x.e}` : x.s === 'Falta' ? 'Sem batida hoje' : x.s}${falta.length ? `. Conferir dia ${falta.join(', ')}` : ''}</i></span><button id="ef-troca">Não é ele</button>`;
-    $('#ef-troca').onclick = () => { R = JSON.parse(banner.antes); salvar(); b.style.display = 'none'; escolher(banner.r); };
+    b.innerHTML = `<span style="flex:1;min-width:0"><b>${P.esc(p.nome)}</b><i>${frente ? 'Lado azul lido. Agora fotografe o lado laranja' : !cobre ? `Lado ${r.lado === 1 ? 'azul' : 'laranja'} de ${MES[+r.ym.slice(5) - 1]} registrado` : x.e ? `Entrou hoje às ${x.e}` : x.s === 'Falta' ? 'Sem batida hoje' : x.s}${falta.length ? `. Conferir dia ${falta.join(', ')}` : ''}</i></span><button id="ef-troca">Não é ele</button>`;
+    $('#ef-troca').onclick = () => { frente = null; R = JSON.parse(banner.antes); salvar(); b.style.display = 'none'; escolher(banner.r); };
     if (navigator.vibrate) navigator.vibrate(60);
-    $('#ef-cam-dica').textContent = 'Próximo cartão: encaixe inteiro na moldura'; contagem();
+    $('#ef-cam-dica').textContent = frente ? `Agora vire o cartão de ${p.nome.split(' ')[0]} e fotografe o lado laranja` : 'Próximo cartão: encaixe inteiro na moldura'; contagem();
   }
-  function escolher(r) {
+  function escolher(r, msg) {
     const itens = (q) => EQ.filter((p) => !q || P.norm(p.nome).includes(P.norm(q))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map((p) => `<button class="ef-li" data-q="${p.id}"><span><b>${P.esc(p.nome)}</b><i>${P.esc(p.funcao)}</i></span></button>`).join('');
-    folha(`<div class="gro" style="font-weight:700;font-size:21px">De quem é este cartão?</div><div style="font-size:14px;color:var(--sub);margin-top:4px">Não consegui ler o nome na etiqueta.</div><input type="search" id="ef-qq" placeholder="Buscar nome" aria-label="Buscar nome" style="margin-top:12px"><div id="ef-ql" style="margin-top:10px;max-height:42vh;overflow-y:auto;background:#fff;border:1px solid var(--borda);border-radius:14px">${itens('')}</div><button class="ef-txt" data-fechar>Fotografar de novo</button>`);
+    folha(`<div class="gro" style="font-weight:700;font-size:21px">De quem é este cartão?</div><div style="font-size:14px;color:var(--sub);margin-top:4px">${msg || 'Não consegui ler o nome na etiqueta.'}</div><input type="search" id="ef-qq" placeholder="Buscar nome" aria-label="Buscar nome" style="margin-top:12px"><div id="ef-ql" style="margin-top:10px;max-height:42vh;overflow-y:auto;background:#fff;border:1px solid var(--borda);border-radius:14px">${itens('')}</div><button class="ef-txt" data-fechar>Fotografar de novo</button>`);
     $('#ef-qq').oninput = (e) => { $('#ef-ql').innerHTML = itens(e.target.value.trim()); };
     $('#ef-ql').onclick = (e) => { const b = e.target.closest('[data-q]'); if (b) { fecharFolha(); registrar(EQ.find((p) => p.id === b.dataset.q), r); } };
   }
