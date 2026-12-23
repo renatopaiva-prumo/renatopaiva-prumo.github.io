@@ -206,6 +206,7 @@ window.PrumoEfetivo = (() => {
       if (!g) throw { m: 'Não achei a tabela do cartão. Enquadre o cartão inteiro, sem reflexo.' };
       $('#ef-lendo-t').textContent = 'Lendo as batidas…'; await pausa();
       const T = PrumoPonto.tabela(im, W, H, g);
+      if (!T.some((l) => l.cel.some((c) => c.hora))) throw { m: `Achei o lado ${g.lado === 2 ? 'laranja' : 'azul'}, mas não consegui ler as batidas. Chegue mais perto, sem reflexo, e tente de novo.` };
       if (g.lado === 2) {   // o lado laranja não tem nome: vale o lado azul fotografado logo antes
         const f = frente && Date.now() - frente.t < 10 * 60e3 ? frente : null; frente = null;
         const r2 = interpretar(T, 2, f ? f.ym : null);
@@ -221,7 +222,12 @@ window.PrumoEfetivo = (() => {
       if (p) registrar(p, r); else escolher(r);
       }
     } catch (e) { P.aviso(e && e.m ? 'Não achei o cartão. Tente de novo.' : 'Não consegui ler esta foto'); if (e && e.m) $('#ef-cam-dica').textContent = e.m; else console.error(e); }
-    lendo = false; $('#ef-lendo').classList.remove('on');
+    lendo = false; $('#ef-lendo').classList.remove('on'); moldura();
+  }
+  function moldura() {   // borda azul = fotografar o lado azul (com o nome); laranja = agora o verso
+    if (frente && Date.now() - frente.t > 10 * 60e3) frente = null;
+    const m = $('#ef-mold'); if (!m) return;
+    m.style.borderColor = frente ? '#F07C2A' : '#2E86DE'; m.style.borderWidth = '5px';
   }
   function virar(c) { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; const g = n.getContext('2d', { willReadFrequently: true }); g.translate(c.width, c.height); g.rotate(Math.PI); g.drawImage(c, 0, 0); return n; }
   function registrar(p, r) {
@@ -240,9 +246,9 @@ window.PrumoEfetivo = (() => {
     banner = { antes, r };
     const b = $('#ef-banner'); b.className = falta.length || (cobre && x.s === 'Falta') ? 'amb' : ''; b.style.display = 'flex';
     b.innerHTML = `<span style="flex:1;min-width:0"><b>${P.esc(p.nome)}</b><i>${frente ? 'Lado azul lido. Agora fotografe o lado laranja' : !cobre ? `Lado ${r.lado === 1 ? 'azul' : 'laranja'} de ${MES[+r.ym.slice(5) - 1]} registrado` : x.e ? `Entrou hoje às ${x.e}` : x.s === 'Falta' ? 'Sem batida hoje' : x.s}${falta.length ? `. Conferir dia ${falta.join(', ')}` : ''}</i></span><button id="ef-troca">Não é ele</button>`;
-    $('#ef-troca').onclick = () => { frente = null; R = JSON.parse(banner.antes); salvar(); b.style.display = 'none'; escolher(banner.r); };
+    $('#ef-troca').onclick = () => { frente = null; moldura(); R = JSON.parse(banner.antes); salvar(); b.style.display = 'none'; escolher(banner.r); };
     if (navigator.vibrate) navigator.vibrate(60);
-    $('#ef-cam-dica').textContent = frente ? `Agora vire o cartão de ${p.nome.split(' ')[0]} e fotografe o lado laranja` : 'Próximo cartão: encaixe inteiro na moldura'; contagem();
+    $('#ef-cam-dica').textContent = frente ? `Agora vire o cartão de ${p.nome.split(' ')[0]} e fotografe o lado laranja` : 'Próximo cartão: lado azul, inteiro na moldura'; contagem(); moldura();
   }
   function escolher(r, msg) {
     const itens = (q) => EQ.filter((p) => !q || P.norm(p.nome).includes(P.norm(q))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map((p) => `<button class="ef-li" data-q="${p.id}"><span><b>${P.esc(p.nome)}</b><i>${P.esc(p.funcao)}</i></span></button>`).join('');
@@ -253,7 +259,7 @@ window.PrumoEfetivo = (() => {
 
   // ---------- ligação com o Prumo ----------
   function aoIr(id) {
-    if (id === 'ef-foto') { $('#ef-banner').style.display = 'none'; $('#ef-cam-dica').textContent = 'Encaixe o cartão inteiro na moldura'; contagem(); ligar(); } else desligar();
+    if (id === 'ef-foto') { $('#ef-banner').style.display = 'none'; moldura(); $('#ef-cam-dica').textContent = frente ? `Agora fotografe o lado laranja de ${frente.p.nome.split(' ')[0]}` : 'Lado azul (com o nome), inteiro na moldura'; contagem(); ligar(); } else desligar();
     if (id !== 'ef-foto' && id !== 'ef-lista') fecharFolha();
     if (id === 'efetivo') painel();
     if (id === 'ef-lista') lista();
