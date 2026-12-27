@@ -104,8 +104,7 @@ h1,h2,.gro{font-family:'Space Grotesk',sans-serif}
 .chip-st{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px}
 .nov-linha{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:0;margin-top:9px}
 .home-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--borda);border-radius:999px;padding:9px 14px;font:700 13px 'Space Grotesk',sans-serif;white-space:nowrap;color:var(--tinta)}
-.rev-chip{flex-basis:100%;display:block;margin:6px 0 0 16px;max-width:max-content;border:0;background:#FFF3DF;color:#A15C00;font:600 12px Inter,sans-serif;padding:6px 10px;border-radius:999px}
-.item{flex-wrap:wrap}
+.rev-chip{display:inline-flex;align-items:center;margin-top:8px;border:1px solid #F3D9AE;background:#FFF6E6;color:#A15C00;font:600 12px/1 Inter,sans-serif;padding:7px 11px;border-radius:999px;white-space:nowrap;cursor:pointer}
 /* cronograma */
 #crono>*{flex-shrink:0}
 .dias-cr{display:flex;gap:6px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scrollbar-width:none}
@@ -939,10 +938,10 @@ html,body{touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
     alvo.innerHTML = itens.map((it, i) => {
       const [cor, corT] = corDe(it);
       return `<div class="item" role="button" tabindex="0" data-li="${i}"><span class="faixinha" style="background:${cor}"></span>
-        <span style="flex:1;min-width:0"><span class="tit">${esc(it.t)}</span><span class="cod">${esc(it.s)}</span><span class="st" style="color:${corT}">${esc(textoStatus(it))}</span></span>
+        <span style="flex:1;min-width:0"><span class="tit">${esc(it.t)}</span><span class="cod">${esc(it.s)}</span><span class="st" style="color:${corT}">${esc(textoStatus(it))}</span>${REV(it.c) && LIB(it.c) && REV(it.c).r !== LIB(it.c).r ? `<button class="rev-chip" data-rv="${i}">Ver ${M.pad(REV(it.c).r)} em análise ›</button>` : ''}</span>
         <button class="estrela" data-est="${i}" aria-label="Guardar nas minhas listas">${svgEstrela(fav.has(it.c))}</button>
         ${LIB(it.c) ? `<span class="abrir">${ICONE_PDF}</span>` : REV(it.c) ? `<span class="abrir" style="background:#FFF3DF">${ICONE_PDF.replace('#C2410C', '#D08A1E')}</span>` : ''}
-        ${REV(it.c) && LIB(it.c) && REV(it.c).r !== LIB(it.c).r ? `<button class="rev-chip" data-rv="${i}">Ver ${M.pad(REV(it.c).r)} em revisão ›</button>` : ''}</div>`;
+        </div>`;
     }).join('') || '<p style="color:var(--sub);font-size:14px">Nenhuma prancha encontrada.</p>';
     alvo.querySelectorAll('[data-li]').forEach((b) => b.addEventListener('click', (e) => {
       const it = itens[Number(b.dataset.li)];
